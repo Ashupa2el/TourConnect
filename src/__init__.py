@@ -1,1 +1,1 @@
-"""Core modules for the India Tourism ML project."""
+"""India Tourism Explorer source modules."""

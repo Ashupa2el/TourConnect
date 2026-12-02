@@ -1,0 +1,13 @@
+[client]
+# Keep viewer utilities, but hide developer controls including Streamlit Deploy.
+toolbarMode = "viewer"
+
+[theme]
+# One base theme is intentional: appearance is controlled by the app's own
+# System / Light / Dark switcher in the header, not the Streamlit menu.
+base = "light"
+primaryColor = "#087F68"
+backgroundColor = "#F0E9DC"
+secondaryBackgroundColor = "#FFFEFA"
+textColor = "#153C35"
+font = "sans serif"
