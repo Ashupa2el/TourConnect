@@ -1,0 +1,38 @@
+INDIA TOURISM EXPLORER — BUILD 1.1 VERIFICATION REPORT
+===================================================
+
+Static verification
+- Python syntax compilation: PASSED (app.py, recommender.py, hotel_utils.py, prepare_data.py)
+- Dataset schema/load checks: PASSED
+- Hotel property type normalization: PASSED
+- Booking.com numeric property-type codes remaining in display field: 0
+- Original source values retained in Property_Type_Original: PASSED
+- Booking.com numeric codes retained in Property_Type_Code: 1,343
+
+Unit tests: 8/8 PASSED
+Attraction recommender tests (5):
+- test_budget_filter: PASSED
+- test_city_filter: PASSED
+- test_empty_query_raises: PASSED
+- test_returns_requested_number_or_less: PASSED
+- test_time_filter_allows_selected_time_or_all: PASSED
+
+Hotel data helper tests (3):
+- test_booking_numeric_codes_become_readable_labels: PASSED
+- test_decoding_is_idempotent: PASSED
+- test_original_values_and_codes_are_preserved: PASSED
+
+Screenshot review fixes in build 1.1
+- Missing attraction data-quality notes no longer render as the literal text 'nan'.
+- Visit duration now uses singular/plural hour labels.
+- Missing best-visit-time values display as 'Not listed'.
+- Booking.com accommodation IDs are rendered as readable property types.
+
+Runtime verification note
+- The user successfully launched build 1.1 on Windows at localhost:8501.
+- The user confirmed local functional checks passed for ML recommendations, hotel search, travel services and unit tests.
+- The eight unit tests were also rerun during final package preparation and all passed.
+- The application screenshots show all five tabs accessible and sample recommendations generated.
+
+Model interpretation
+- TF-IDF + cosine similarity is a content-based recommendation approach. The similarity score is not a probability or classification accuracy. No labelled relevance dataset is available for accuracy/precision/recall claims.

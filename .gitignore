@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.env
+.env.*
+.DS_Store
+Thumbs.db
+# Third-party datasets - retain locally, do not publish yet
+data/attractions_clean.csv
+data/hotels_master_cleaned.csv
+data/travel_services_clean.csv

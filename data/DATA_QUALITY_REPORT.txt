@@ -1,0 +1,28 @@
+INDIA TOURISM ML PROJECT — DATA PREPARATION REPORT
+========================================================
+Attractions: 325 raw rows -> 323 cleaned rows; consolidated duplicate attraction+city keys: 2.
+Hotels: 7645 rows retained from three source platforms: {'Cleartrip': 5000, 'Booking.com': 2065, 'MakeMyTrip': 580}.
+Travel services: 984 provider rows retained after exact-row deduplication.
+
+IMPORTANT LIMITATIONS
+- Hotel catalogue is a historical multi-platform snapshot, not live availability or prices.
+- Only MakeMyTrip records contain nightly prices in this combined file; price filtering will only work for those rows.
+- Hotel ratings are standardized but still originate from different platforms; Rating_Source is retained.
+- Potential_Duplicate_Flag identifies cross-platform name/city candidates for manual review; those records were not automatically deleted.
+- Travel services catalogue is a historical government approved-provider extract with a 2019 reference date; active status is not verified.
+- Attraction dataset is a third-party curated list, not a complete official national inventory.
+- Missing values are deliberately kept missing, not imputed with guessed details.
+
+DATASET SHAPES
+attractions_clean.csv: 323 rows x 18 columns
+hotels_master_cleaned.csv: 7645 rows x 39 columns
+travel_services_clean.csv: 984 rows x 13 columns
+
+ATTRACTIONS duplicate key conflicts
+- Thiksey Monastery, Leh: Duplicate source rows consolidated; conflicting values set to missing: entrance_fee_inr
+- Ramanathaswamy Temple, Rameswaram: Duplicate source rows consolidated; conflicting values set to missing: google_rating, google_reviews_lakhs
+HOTEL DISPLAY CLEANUP
+- Booking.com numeric property-type IDs were decoded to readable accommodation labels using Booking.com property metadata.
+- Property_Type_Original preserves each source's raw value; Property_Type_Code preserves Booking.com numeric codes.
+- No missing hotel values were invented or filled.
+- 1,343 Booking.com numeric property-type IDs were decoded into readable labels; raw values and integer codes were retained in Property_Type_Original and Property_Type_Code.
