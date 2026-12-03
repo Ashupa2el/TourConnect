@@ -18,42 +18,42 @@ BASE_CANVAS = {
 }
 
 PAGE_THEMES = {
-    "🌏 Explore India": {
+    "Explore India": {
         **BASE_CANVAS, "accent": "#087F68", "accent_soft": "#E0F2E9",
         "border": "rgba(8,127,104,.25)", "glow": "rgba(8,127,104,.13)",
         "hero_a": "#064E46", "hero_b": "#07866F", "hero_c": "#E1A23C", "hero_variant": "explore",
     },
-    "📍 Destination Guide": {
+    "Destination Guide": {
         **BASE_CANVAS, "accent": "#B74B2F", "accent_soft": "#FBE8DC",
         "border": "rgba(201,88,54,.25)", "glow": "rgba(201,88,54,.12)",
         "hero_a": "#833C2C", "hero_b": "#CC623E", "hero_c": "#F0B34B", "hero_variant": "destination",
     },
-    "✨ AI Discover": {
+    "AI Discover": {
         **BASE_CANVAS, "accent": "#5A4DC5", "accent_soft": "#ECEAFE",
         "border": "rgba(90,77,197,.24)", "glow": "rgba(90,77,197,.12)",
         "hero_a": "#34377D", "hero_b": "#6259C7", "hero_c": "#B06AA7", "hero_variant": "discover",
     },
-    "🧳 Plan My Trip": {
+    "Plan My Trip": {
         **BASE_CANVAS, "accent": "#B15320", "accent_soft": "#FCEBDD",
         "border": "rgba(201,106,37,.25)", "glow": "rgba(201,106,37,.12)",
         "hero_a": "#793A27", "hero_b": "#CC642F", "hero_c": "#F1B748", "hero_variant": "plan",
     },
-    "🏨 Hotels & Stays": {
+    "Hotels & Stays": {
         **BASE_CANVAS, "accent": "#087F98", "accent_soft": "#E0F3F7",
         "border": "rgba(8,127,152,.23)", "glow": "rgba(8,127,152,.11)",
         "hero_a": "#10465D", "hero_b": "#087F98", "hero_c": "#53B9AB", "hero_variant": "hotels",
     },
-    "🚕 Travel Services": {
+    "Travel Services": {
         **BASE_CANVAS, "accent": "#5D7D2E", "accent_soft": "#EDF4E1",
         "border": "rgba(93,125,46,.24)", "glow": "rgba(93,125,46,.11)",
         "hero_a": "#345532", "hero_b": "#6B8E3D", "hero_c": "#D7AA4C", "hero_variant": "services",
     },
-    "❤️ My Wishlist": {
+    "My Wishlist": {
         **BASE_CANVAS, "accent": "#A64076", "accent_soft": "#F8E6EF",
         "border": "rgba(166,64,118,.24)", "glow": "rgba(166,64,118,.11)",
         "hero_a": "#632B4D", "hero_b": "#A94777", "hero_c": "#E49AA0", "hero_variant": "wishlist",
     },
-    "ℹ️ About": {
+    "About": {
         **BASE_CANVAS, "accent": "#3C6F98", "accent_soft": "#E6F0F8",
         "border": "rgba(60,111,152,.24)", "glow": "rgba(60,111,152,.11)",
         "hero_a": "#28445F", "hero_b": "#4D789B", "hero_c": "#C39B62", "hero_variant": "about",
@@ -63,7 +63,7 @@ PAGE_THEMES = {
 
 def page_theme(page_name: str) -> dict[str, str]:
     """Return shared brand tokens and the selected page's accent palette."""
-    return dict(PAGE_THEMES.get(page_name, PAGE_THEMES["🌏 Explore India"]))
+    return dict(PAGE_THEMES.get(page_name, PAGE_THEMES["Explore India"]))
 
 
 def _relative_luminance(hex_colour: str) -> float:
@@ -129,18 +129,30 @@ h1,h2,h3,h4,h5,h6 {{ color:#EAF0EC !important; }}
   box-shadow:0 8px 24px rgba(0,0,0,.16) !important; }}
 .brandname {{ color:#EAF0EC !important; }}
 .brandtag {{ color:{accent} !important; }}
-.ite-theme-control-label {{ color:#BECCC3 !important; }}
-.st-key-site-navigation {{ border-bottom-color:rgba(197,220,207,.18) !important; }}
-[class*="st-key-navigation_"] button[kind="secondary"] {{ background:#34453D !important; color:#EAF0EC !important;
-  border-color:rgba(197,220,207,.22) !important; }}
-[class*="st-key-navigation_"] button[kind="secondary"] *,
-[class*="st-key-navigation_"] button[kind="secondary"] p {{ color:#EAF0EC !important; -webkit-text-fill-color:#EAF0EC !important; }}
-[class*="st-key-navigation_"] button[kind="secondary"]:hover {{ background:#40564B !important; color:{accent} !important; }}
-[class*="st-key-navigation_"] button[kind="primary"],
-[class*="st-key-navigation_"] [data-testid="stBaseButton-primary"] {{ background:#0B705E !important; color:#FFFFFF !important;
-  border-color:#0B705E !important; box-shadow:0 6px 16px rgba(0,0,0,.18) !important; outline-color:#DCEBE3 !important; }}
-[class*="st-key-navigation_"] button[kind="primary"] *,
-[class*="st-key-navigation_"] [data-testid="stBaseButton-primary"] * {{ color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }}
+[data-testid="stSidebar"] {{ background:linear-gradient(180deg,#202D27,#1B2521) !important;
+  border-right:1px solid rgba(197,220,207,.16) !important; }}
+.sidebar-brand {{ padding:.55rem .5rem 1.15rem; margin-bottom:1rem; border-bottom:1px solid rgba(197,220,207,.16); }}
+.sidebar-brandmark {{ width:42px; height:42px; display:grid; place-items:center; border-radius:13px;
+  color:#F8F3E8; background:linear-gradient(140deg,#087F68,#D99C3A); margin-bottom:.72rem; }}
+.sidebar-brandmark svg {{ width:24px; height:24px; }}
+.sidebar-brandname {{ color:#EAF0EC !important; font-size:1rem; font-weight:900; letter-spacing:-.02em; }}
+.sidebar-brandtag {{ color:#79D9B8 !important; font-size:.56rem; font-weight:900; letter-spacing:.16em; margin-top:.2rem; }}
+.sidebar-nav-label {{ color:#AFC2B7 !important; font-size:.61rem; font-weight:900; letter-spacing:.17em; margin:.35rem .25rem .55rem; }}
+.sidebar-footer {{ color:#9FB2A7 !important; font-size:.72rem; line-height:1.5; border-top:1px solid rgba(197,220,207,.14); margin-top:1rem; padding:.9rem .35rem; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button {{ justify-content:flex-start !important; text-align:left !important;
+  min-height:2.75rem !important; border-radius:12px !important; margin:.12rem 0 !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"] {{ background:#2C3A34 !important;
+  color:#EAF0EC !important; border-color:rgba(197,220,207,.16) !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"] * {{ color:#EAF0EC !important; -webkit-text-fill-color:#EAF0EC !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"]:hover {{ background:#35473F !important; border-color:#79D9B8 !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="primary"] {{ background:#0B705E !important; color:#FFFFFF !important;
+  border-color:#79D9B8 !important; box-shadow:0 5px 14px rgba(0,0,0,.18) !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="primary"] * {{ color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }}
+.st-key-ite_toggle_appearance {{ display:flex !important; justify-content:flex-end !important; }}
+.st-key-ite_toggle_appearance button {{ width:2.8rem !important; min-width:2.8rem !important; height:2.8rem !important;
+  min-height:2.8rem !important; padding:0 !important; border-radius:50% !important; background:#2C3A34 !important;
+  color:#EAF0EC !important; border:1px solid rgba(197,220,207,.25) !important; }}
+.st-key-ite_toggle_appearance button:hover {{ background:#35473F !important; border-color:{accent} !important; }}
 
 /* Bordered Streamlit containers and app-owned cards get a gentle lift from the canvas. */
 [data-testid="stVerticalBlockBorderWrapper"] > div {{ background:#2C3A34 !important;
@@ -222,12 +234,7 @@ div[data-testid="stButton"] button[kind="primary"] *, [data-testid="stBaseButton
   color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important;
 }}
 
-/* App appearance selector and popovers. */
-[data-testid="stSegmentedControl"] {{ background:#2C3A34 !important; border:1px solid rgba(197,220,207,.20) !important; }}
-[data-testid="stSegmentedControl"] button {{ background:transparent !important; color:#D7E2DB !important;
-  -webkit-text-fill-color:#D7E2DB !important; }}
-[data-testid="stSegmentedControl"] button[aria-pressed="true"] {{ background:#0B705E !important;
-  color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }}
+/* App-owned circular Light/Dark toggle and popovers. */
 [data-baseweb="popover"] > div, [role="listbox"], [data-baseweb="menu"] {{
   background:#2C3A34 !important; color:#EAF0EC !important; border-color:rgba(197,220,207,.20) !important;
 }}
@@ -259,6 +266,149 @@ div[data-testid="stButton"] button[kind="primary"] *, [data-testid="stBaseButton
 hr {{ border-color:rgba(197,220,207,.18) !important; }}
 """
 
+
+
+_NAV_HEADER_POLISH_CSS = r"""
+/* Editorial masthead: calm typography, one clear mark, no oversized gradient card. */
+.site-masthead {
+  display:flex !important; align-items:center !important; gap:1rem !important;
+  min-height:68px; padding:.35rem 0 .82rem !important; margin:.05rem 0 0 !important;
+  background:transparent !important; border:0 !important; border-bottom:1px solid var(--ite-border) !important;
+  border-radius:0 !important; box-shadow:none !important;
+}
+.site-masthead__mark {
+  display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px;
+  border-radius:13px; background:#0B6657 !important;
+  border:1px solid rgba(232,199,123,.48); box-shadow:0 3px 9px rgba(15,55,45,.12);
+}
+.site-masthead__mark svg { width:29px; height:29px; display:block; }
+.site-masthead__copy { display:flex; flex-direction:column; justify-content:center; gap:.14rem; min-width:0; }
+.site-masthead__eyebrow { color:var(--ite-accent) !important; font-size:.59rem; line-height:1.15;
+  letter-spacing:.17em; font-weight:850; text-transform:uppercase; }
+.site-masthead__title { color:var(--ite-ink) !important; font-size:1.38rem; line-height:1.15;
+  font-weight:820; letter-spacing:-.035em; }
+.site-masthead__side-note { margin-left:auto; padding-left:1.15rem; border-left:1px solid var(--ite-border);
+  color:var(--ite-muted) !important; font-size:.78rem; font-weight:600; white-space:nowrap; }
+.site-status-line { color:var(--ite-muted) !important; font-size:.76rem; line-height:1.45;
+  margin:.42rem 0 1.35rem; }
+
+/* A compact, editorial sidebar intro avoids repeating the full brand header. */
+[data-testid="stSidebar"] {
+  background:linear-gradient(180deg,var(--ite-surface-2),var(--ite-canvas)) !important;
+  border-right:1px solid var(--ite-border) !important;
+}
+.sidebar-brand { padding:.55rem .25rem 1rem !important; margin-bottom:.85rem !important;
+  border-bottom:1px solid var(--ite-border) !important; }
+.sidebar-brand-kicker { color:var(--ite-accent) !important; font-size:.61rem; font-weight:850;
+  letter-spacing:.16em; line-height:1.2; text-transform:uppercase; }
+.sidebar-brandname { color:var(--ite-ink) !important; font-size:1.2rem; line-height:1.2;
+  font-weight:820; letter-spacing:-.035em; margin-top:.34rem; }
+.sidebar-brandtag { color:var(--ite-muted) !important; font-size:.70rem; line-height:1.35;
+  font-weight:550; margin-top:.25rem; letter-spacing:0; }
+.sidebar-nav-label { color:var(--ite-muted) !important; font-size:.61rem; font-weight:850;
+  letter-spacing:.16em; margin:.38rem .25rem .62rem; }
+.sidebar-footer { color:var(--ite-muted) !important; font-size:.65rem; font-weight:750;
+  letter-spacing:.12em; line-height:1.5; border-top:1px solid var(--ite-border);
+  margin-top:1rem; padding:.85rem .25rem; }
+
+/* Sidebar navigation: fixed icon column and consistently left-aligned labels. */
+[data-testid="stSidebar"] [class*="st-key-navigation_"] { width:100%; }
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button {
+  display:flex !important; align-items:center !important; justify-content:flex-start !important;
+  width:100% !important; min-height:3.05rem !important; padding:.65rem .82rem !important;
+  margin:.14rem 0 !important; border-radius:12px !important; text-align:left !important;
+  font-size:.91rem !important; font-weight:680 !important; line-height:1.2 !important;
+  box-shadow:none !important; transform:none; transition:background .16s ease,border-color .16s ease,box-shadow .16s ease !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button > div {
+  display:flex !important; flex-direction:row !important; align-items:center !important;
+  justify-content:flex-start !important; gap:.72rem !important; width:100% !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button [data-testid="stIconMaterial"] {
+  display:inline-flex !important; flex:0 0 1.45rem !important; width:1.45rem !important;
+  min-width:1.45rem !important; align-items:center !important; justify-content:center !important;
+  font-size:1.32rem !important; line-height:1 !important; opacity:1 !important;
+  font-variation-settings:'FILL' 1,'wght' 650,'GRAD' 0,'opsz' 24 !important;
+  color:var(--ite-accent) !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button p,
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button [data-testid="stIconMaterial"] + * {
+  flex:1 1 auto !important; width:100% !important; margin:0 !important;
+  text-align:left !important; line-height:1.25 !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"] {
+  background:var(--ite-surface) !important; color:var(--ite-ink) !important;
+  -webkit-text-fill-color:var(--ite-ink) !important; border:1px solid var(--ite-border) !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"]:hover {
+  background:var(--ite-accent-soft) !important; border-color:var(--ite-accent) !important;
+  box-shadow:0 4px 11px rgba(20,50,40,.07) !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"] * {
+  opacity:1 !important; color:var(--ite-ink) !important; -webkit-text-fill-color:var(--ite-ink) !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"] [data-testid="stIconMaterial"] {
+  color:var(--ite-accent) !important; -webkit-text-fill-color:var(--ite-accent) !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="primary"] {
+  background:#075B4F !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important;
+  border:1px solid #075B4F !important; box-shadow:0 5px 13px rgba(7,91,79,.17) !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="primary"] *,
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="primary"] [data-testid="stIconMaterial"] {
+  color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; opacity:1 !important;
+  font-weight:800 !important;
+}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button:focus-visible {
+  outline:3px solid #D99A36 !important; outline-offset:2px !important;
+}
+
+/* The theme control is centered in its own header column and in the circular button. */
+.st-key-ite_toggle_appearance {
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  width:100% !important; min-height:68px !important; height:100% !important; margin:0 !important;
+}
+.st-key-ite_toggle_appearance > div {
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  width:100% !important;
+}
+.st-key-ite_toggle_appearance button {
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  margin:0 auto !important; width:46px !important; min-width:46px !important;
+  height:46px !important; min-height:46px !important; padding:0 !important;
+  border-radius:50% !important; background:var(--ite-surface) !important;
+  color:var(--ite-accent) !important; -webkit-text-fill-color:var(--ite-accent) !important;
+  border:1px solid var(--ite-border) !important; box-shadow:0 3px 10px rgba(20,50,40,.08) !important;
+}
+.st-key-ite_toggle_appearance button > div {
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  width:100% !important; gap:0 !important;
+}
+.st-key-ite_toggle_appearance button [data-testid="stIconMaterial"] {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  font-size:1.42rem !important; line-height:1 !important; margin:0 !important; opacity:1 !important;
+  font-variation-settings:'FILL' 1,'wght' 650,'GRAD' 0,'opsz' 24 !important;
+  color:var(--ite-accent) !important; -webkit-text-fill-color:var(--ite-accent) !important;
+}
+.st-key-ite_toggle_appearance button:hover {
+  background:var(--ite-accent-soft) !important; border-color:var(--ite-accent) !important;
+}
+@media(max-width:900px) {
+  .site-masthead__side-note { display:none !important; }
+}
+@media(max-width:640px) {
+  .site-masthead { min-height:58px; gap:.68rem !important; padding:.25rem 0 .7rem !important; }
+  .site-masthead__mark { flex-basis:39px; width:39px; height:39px; border-radius:11px; }
+  .site-masthead__mark svg { width:25px; height:25px; }
+  .site-masthead__title { font-size:1.08rem; }
+  .site-masthead__eyebrow { font-size:.53rem; }
+  .st-key-ite_toggle_appearance { min-height:58px !important; }
+  .st-key-ite_toggle_appearance button { width:42px !important; min-width:42px !important; height:42px !important; min-height:42px !important; }
+  [data-testid="stSidebar"] [class*="st-key-navigation_"] button { min-height:2.85rem !important; }
+}
+"""
 
 def page_css(theme: dict[str, str], appearance_mode: str = "Light") -> str:
     """Build light, dark, or OS-following CSS for the app-owned design system."""
@@ -305,51 +455,45 @@ h1 {{ font-weight:900 !important; }}
   border:1px solid rgba(21,60,53,.12); border-radius:18px; padding:.72rem 1.05rem;
   margin:.08rem 0 .35rem; box-shadow:0 8px 24px rgba(39,52,43,.075); }}
 .brandmark {{ width:46px; height:46px; display:grid; place-items:center; border-radius:14px;
-  font-size:1.35rem; background:linear-gradient(140deg,#087F68,#E9A43B) !important;
+  background:linear-gradient(140deg,#087F68,#E9A43B) !important;
   box-shadow:0 5px 14px rgba(8,127,104,.20); }}
+.brandmark svg {{ width:25px; height:25px; }}
 .brandname {{ color:#153C35 !important; font-size:1.1rem; line-height:1.15; font-weight:900; letter-spacing:-.025em; }}
 .brandtag {{ color:#087F68 !important; font-size:.59rem; letter-spacing:.19em; font-weight:900; margin-top:.22rem; }}
-.ite-theme-control-label {{ color:#52685F !important; text-align:center; font-size:.58rem; font-weight:900;
-  letter-spacing:.16em; margin:0 0 .25rem; }}
-[data-testid="stSegmentedControl"] {{ background:#F1ECE2 !important; border:1px solid rgba(21,60,53,.14) !important;
-  border-radius:12px !important; padding:.16rem !important; }}
-[data-testid="stSegmentedControl"] button {{ color:#31554A !important; -webkit-text-fill-color:#31554A !important;
-  font-size:.78rem !important; font-weight:800 !important; }}
-[data-testid="stSegmentedControl"] button[aria-pressed="true"] {{ background:#075B4F !important; color:#FFFFFF !important;
-  -webkit-text-fill-color:#FFFFFF !important; border-radius:9px !important; }}
 .live-kicker,.section-eyebrow {{ color:var(--ite-accent) !important; font-size:.66rem; font-weight:900;
   letter-spacing:.17em; text-transform:uppercase; margin:.6rem 0 .42rem; }}
 
-/* Accessible two-row site navigation. Active state uses a dark solid fill so
-   every icon and label remains legible, regardless of the current page accent. */
-.st-key-site-navigation {{ padding:.18rem 0 .82rem; margin:.2rem 0 .55rem; border-bottom:1px solid rgba(21,60,53,.13); }}
-.st-key-site-navigation [data-testid="stHorizontalBlock"] {{ gap:.58rem; }}
-[class*="st-key-navigation_"] button {{ min-height:2.72rem !important; border-radius:999px !important;
-  padding:.5rem .78rem !important; font-size:.83rem !important; font-weight:800 !important;
-  white-space:nowrap !important; box-shadow:0 3px 9px rgba(35,50,42,.055) !important;
-  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease !important; }}
-[class*="st-key-navigation_"] button[kind="secondary"] {{ background:#FFFEFA !important; color:#24483F !important;
-  border:1px solid rgba(21,60,53,.20) !important; }}
-[class*="st-key-navigation_"] button[kind="secondary"] *,
-[class*="st-key-navigation_"] button[kind="secondary"] p {{ color:#24483F !important; -webkit-text-fill-color:#24483F !important; opacity:1 !important; }}
-[class*="st-key-navigation_"] button[kind="secondary"]:hover {{ background:var(--ite-accent-soft) !important;
+/* Persistent left-side navigation with clear active and hover states. */
+[data-testid="stSidebar"] {{ background:linear-gradient(180deg,#F8F4EA,#F0E9DC) !important;
+  border-right:1px solid rgba(21,60,53,.12) !important; }}
+.sidebar-brand {{ padding:.55rem .5rem 1.15rem; margin-bottom:1rem; border-bottom:1px solid rgba(21,60,53,.13); }}
+.sidebar-brandmark {{ width:42px; height:42px; display:grid; place-items:center; border-radius:13px;
+  color:#F8F3E8; background:linear-gradient(140deg,#087F68,#D99C3A); margin-bottom:.72rem; }}
+.sidebar-brandmark svg {{ width:24px; height:24px; }}
+.sidebar-brandname {{ color:#153C35 !important; font-size:1rem; font-weight:900; letter-spacing:-.02em; }}
+.sidebar-brandtag {{ color:#087F68 !important; font-size:.56rem; font-weight:900; letter-spacing:.16em; margin-top:.2rem; }}
+.sidebar-nav-label {{ color:#6C7D73 !important; font-size:.61rem; font-weight:900; letter-spacing:.17em; margin:.35rem .25rem .55rem; }}
+.sidebar-footer {{ color:#687A72 !important; font-size:.72rem; line-height:1.5; border-top:1px solid rgba(21,60,53,.12); margin-top:1rem; padding:.9rem .35rem; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button {{ justify-content:flex-start !important; text-align:left !important;
+  min-height:2.75rem !important; border-radius:12px !important; margin:.12rem 0 !important; font-weight:750 !important;
+  box-shadow:0 2px 7px rgba(35,50,42,.035) !important; transition:background .16s ease,border-color .16s ease,transform .16s ease !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"] {{ background:#FFFEFA !important;
+  color:#24483F !important; border:1px solid rgba(21,60,53,.17) !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"] * {{ color:#24483F !important; -webkit-text-fill-color:#24483F !important; opacity:1 !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="secondary"]:hover {{ background:var(--ite-accent-soft) !important;
   color:var(--ite-accent) !important; border-color:var(--ite-accent) !important; transform:translateY(-1px); }}
-[class*="st-key-navigation_"] button[kind="primary"],
-[class*="st-key-navigation_"] [data-testid="stBaseButton-primary"] {{ background:#075B4F !important;
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="primary"] {{ background:#075B4F !important;
   color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; border:2px solid #075B4F !important;
-  box-shadow:0 7px 17px rgba(7,91,79,.22) !important; outline:2px solid #FFFFFF !important;
-  outline-offset:-4px !important; }}
-[class*="st-key-navigation_"] button[kind="primary"] *,
-[class*="st-key-navigation_"] button[kind="primary"] p,
-[class*="st-key-navigation_"] button[kind="primary"] span,
-[class*="st-key-navigation_"] button[kind="primary"] div,
-[class*="st-key-navigation_"] [data-testid="stBaseButton-primary"] *,
-[class*="st-key-navigation_"] [data-testid="stBaseButton-primary"] p,
-[class*="st-key-navigation_"] [data-testid="stBaseButton-primary"] span {{
+  box-shadow:0 6px 15px rgba(7,91,79,.18) !important; outline:2px solid #FFFFFF !important; outline-offset:-4px !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button[kind="primary"] * {{
   color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; opacity:1 !important; font-weight:900 !important;
 }}
-[class*="st-key-navigation_"] button:focus-visible,
-[class*="st-key-navigation_"] [data-testid^="stBaseButton"]:focus-visible {{ outline:3px solid #E0A13B !important; outline-offset:3px !important; }}
+[data-testid="stSidebar"] [class*="st-key-navigation_"] button:focus-visible {{ outline:3px solid #E0A13B !important; outline-offset:3px !important; }}
+.st-key-ite_toggle_appearance {{ display:flex !important; justify-content:flex-end !important; }}
+.st-key-ite_toggle_appearance button {{ width:2.8rem !important; min-width:2.8rem !important; height:2.8rem !important;
+  min-height:2.8rem !important; padding:0 !important; border-radius:50% !important; background:#FFFEFA !important;
+  color:#24483F !important; border:1px solid rgba(21,60,53,.20) !important; box-shadow:0 3px 10px rgba(35,50,42,.07) !important; }}
+.st-key-ite_toggle_appearance button:hover {{ background:var(--ite-accent-soft) !important; border-color:var(--ite-accent) !important; }}
 
 /* Surfaces, cards and metrics */
 [data-testid="stVerticalBlockBorderWrapper"] > div {{ background:var(--ite-surface) !important;
@@ -432,20 +576,30 @@ div[data-testid="stFormSubmitButton"] [data-testid="stBaseButton-primary"] * {{
 [data-testid="stDataFrame"] {{ border:1px solid rgba(21,60,53,.13); border-radius:14px; overflow:hidden; background:#FFFEFA; }}
 [data-testid="stMarkdownContainer"] a {{ color:var(--ite-accent) !important; font-weight:800; }}
 [data-testid="stMarkdownContainer"] a:hover {{ color:#9B4A2F !important; text-decoration-thickness:2px; }}
-/* Image styles are scoped to app-owned photo slots. Never force dimensions on
-   Streamlit's fullscreen image viewer; that caused the large blank viewer area. */
-[class*="st-key-ite-photo-"] [data-testid="stImage"] {{ width:100%; overflow:hidden; border-radius:15px; background:#E7E2D7; }}
-[class*="st-key-ite-photo-hero-"] [data-testid="stImage"] img {{ display:block; width:100% !important; height:340px !important;
-  border-radius:15px; object-fit:cover !important; transition:filter .18s ease; }}
-[class*="st-key-ite-photo-card-"] [data-testid="stImage"] img {{ display:block; width:100% !important; height:205px !important;
-  border-radius:15px; object-fit:cover !important; transition:filter .18s ease; }}
-[class*="st-key-ite-photo-gallery-"] [data-testid="stImage"] img {{ display:block; width:100% !important; height:142px !important;
-  border-radius:12px; object-fit:cover !important; transition:filter .18s ease; }}
-[class*="st-key-ite-photo-"] [data-testid="stImage"] img:hover {{ filter:saturate(1.06) contrast(1.02); }}
-/* Hide Streamlit's crop-prone fullscreen affordance; the app provides its own
-   accessible View photo / View gallery modal with contain-fit imagery. */
-[class*="st-key-ite-photo-"] [data-testid="stImage"] button,
-[class*="st-key-ite-photo-"] [data-testid="stImage"] [data-testid="stElementToolbar"] {{ display:none !important; }}
+/* Photo previews use a consistent 3:2 frame without cropping the original.
+   The previous fixed-height + object-fit:cover rule leaked into Streamlit's
+   expanded image overlay and cut off the top/bottom of full-size photographs. */
+[class*="st-key-ite-photo-"] [data-testid="stImage"] {{ width:100%; overflow:visible !important; border-radius:15px; background:transparent; }}
+[class*="st-key-ite-photo-hero-"] [data-testid="stImage"] img,
+[class*="st-key-ite-photo-card-"] [data-testid="stImage"] img,
+[class*="st-key-ite-photo-gallery-"] [data-testid="stImage"] img {{ display:block; width:100% !important; height:auto !important;
+  aspect-ratio:3 / 2; max-height:78vh; border-radius:15px; object-fit:contain !important;
+  background:rgba(21,60,53,.035); transition:filter .18s ease; }}
+[class*="st-key-ite-photo-gallery-"] [data-testid="stImage"] img {{ border-radius:12px; }}
+[class*="st-key-ite-photo-"] [data-testid="stImage"] img:hover {{ filter:saturate(1.04) contrast(1.01); }}
+/* Streamlit's native expanded-image overlay must always fit the entire source.
+   These rules override the thumbnail frame when the image is promoted to a
+   fullscreen/dialog surface; no source pixels are cropped or stretched. */
+[data-testid="stImageFullscreen"] img,
+[data-testid="stImageViewer"] img,
+[aria-modal="true"] img,
+[role="dialog"] img,
+[data-testid="stImage"] img:fullscreen {{ width:auto !important; height:auto !important;
+  max-width:94vw !important; max-height:88vh !important; aspect-ratio:auto !important;
+  object-fit:contain !important; border-radius:10px; margin:auto !important; }}
+/* Keep Streamlit's native image toolbar visible; the separate multi-photo
+   gallery dialog remains available when a destination has several photos. */
+[class*="st-key-ite-photo-"] [data-testid="stImage"] {{ overflow:visible !important; }}
 .ite-lightbox {{ display:flex; align-items:center; justify-content:center; width:100%; height:min(72vh,760px);
   min-height:280px; padding:.65rem; border-radius:18px; background:#102622; overflow:hidden; }}
 .ite-lightbox img {{ display:block; width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; margin:auto; }}
@@ -540,6 +694,7 @@ div[data-testid="stFormSubmitButton"] [data-testid="stBaseButton-primary"] * {{
 .guide-copy-panel h1 {{ color:#fff !important; font-size:clamp(2rem,3.5vw,3rem); line-height:1.02; margin:.55rem 0 .72rem; }}
 .guide-copy-panel p {{ color:rgba(255,255,255,.94) !important;
   -webkit-text-fill-color:rgba(255,255,255,.94) !important; line-height:1.62; }}
+.guide-action-spacer {{ display:block; width:100%; height:1rem; min-height:1rem; }}
 .hotel-listing-card {{ background:#FFFEFA; border:1px solid rgba(21,60,53,.13); border-radius:16px; padding:.9rem; height:100%; }}
 .hotel-listing-card h4 {{ margin:.1rem 0 .2rem; color:#153C35; }}
 .provider-type-pill {{ display:inline-block; padding:.25rem .58rem; background:#EDF4DD; color:#55722A;
@@ -555,29 +710,32 @@ div[data-testid="stFormSubmitButton"] [data-testid="stBaseButton-primary"] * {{
 hr {{ border-color:rgba(21,60,53,.14) !important; }}
 @media(max-width:900px) {{
   [data-testid="stMain"] .block-container {{ padding-left:1rem !important; padding-right:1rem !important; }}
+  [data-testid="stSidebar"] {{ min-width:15.5rem !important; }}
   .editorial-hero {{ min-height:285px; padding:1.55rem; border-radius:20px; }}
   .editorial-panel,.service-editorial-copy {{ padding:1.4rem; min-height:0; }}
   .visual-fallback--hero {{ min-height:260px; height:260px; }}
-  [class*="st-key-ite-photo-hero-"] [data-testid="stImage"] img {{ height:270px !important; }}
-  [class*="st-key-ite-photo-card-"] [data-testid="stImage"] img {{ height:185px !important; }}
-  [class*="st-key-ite-photo-gallery-"] [data-testid="stImage"] img {{ height:118px !important; }}
+  [class*="st-key-ite-photo-hero-"] [data-testid="stImage"] img,
+  [class*="st-key-ite-photo-card-"] [data-testid="stImage"] img,
+  [class*="st-key-ite-photo-gallery-"] [data-testid="stImage"] img {{ height:auto !important; max-height:72vh; }}
 }}
 @media(max-width:640px) {{
   [data-testid="stMain"] .block-container {{ padding:.7rem .75rem 2.5rem !important; }}
+  .brandbar {{ padding:.62rem .75rem; }}
+  .brandname {{ font-size:1rem; }}
   .brandbar {{ border-radius:14px; padding:.62rem .75rem; }}
   .brandmark {{ width:40px; height:40px; }}
   .editorial-hero {{ min-height:255px; padding:1.25rem; }}
   .editorial-hero h1,.editorial-panel h1,.service-editorial-copy h1 {{ font-size:2rem; }}
-  [class*="st-key-ite-photo-hero-"] [data-testid="stImage"] img {{ height:225px !important; }}
-  [class*="st-key-ite-photo-card-"] [data-testid="stImage"] img {{ height:165px !important; }}
-  [class*="st-key-ite-photo-gallery-"] [data-testid="stImage"] img {{ height:104px !important; }}
+  [class*="st-key-ite-photo-hero-"] [data-testid="stImage"] img,
+  [class*="st-key-ite-photo-card-"] [data-testid="stImage"] img,
+  [class*="st-key-ite-photo-gallery-"] [data-testid="stImage"] img {{ height:auto !important; max-height:68vh; }}
   [class*="st-key-navigation_"] button {{ font-size:.74rem !important; padding:.42rem .35rem !important; }}
 }}
 """
     mode = str(appearance_mode or "System").strip().title()
     dark_css = _dark_mode_css(theme)
     if mode == "Dark":
-        return css + "\n" + dark_css
+        return css + "\n" + dark_css + "\n" + _NAV_HEADER_POLISH_CSS
     if mode == "System":
-        return css + "\n@media (prefers-color-scheme: dark) {\n" + dark_css + "\n}\n"
-    return css
+        return css + "\n@media (prefers-color-scheme: dark) {\n" + dark_css + "\n}\n" + _NAV_HEADER_POLISH_CSS
+    return css + "\n" + _NAV_HEADER_POLISH_CSS

@@ -28,24 +28,27 @@ WIKIMEDIA_API = "https://commons.wikimedia.org/w/api.php"
 # concurrent requests low. A deployer may provide a contact address.
 _CONTACT = os.environ.get("ITE_CONTACT_EMAIL", "").strip()
 USER_AGENT = (
-    f"IndiaTourismExplorer/1.11.0 (student educational project; contact: {_CONTACT})"
+    f"IndiaTourismExplorer/1.16.0 (student educational project; contact: {_CONTACT})"
     if _CONTACT else
-    "IndiaTourismExplorer/1.11.0 (student educational project; set ITE_CONTACT_EMAIL for contact details)"
+    "IndiaTourismExplorer/1.16.0 (student educational project; set ITE_CONTACT_EMAIL for contact details)"
 )
 
 _WMO_WEATHER = {
-    0: ("Clear sky", "☀️"), 1: ("Mainly clear", "🌤️"), 2: ("Partly cloudy", "⛅"),
-    3: ("Overcast", "☁️"), 45: ("Fog", "🌫️"), 48: ("Depositing rime fog", "🌫️"),
-    51: ("Light drizzle", "🌦️"), 53: ("Moderate drizzle", "🌦️"), 55: ("Dense drizzle", "🌧️"),
-    56: ("Light freezing drizzle", "🌧️"), 57: ("Dense freezing drizzle", "🌧️"),
-    61: ("Slight rain", "🌦️"), 63: ("Moderate rain", "🌧️"), 65: ("Heavy rain", "🌧️"),
-    66: ("Light freezing rain", "🌧️"), 67: ("Heavy freezing rain", "🌧️"),
-    71: ("Slight snow", "🌨️"), 73: ("Moderate snow", "🌨️"), 75: ("Heavy snow", "❄️"),
-    77: ("Snow grains", "❄️"), 80: ("Slight rain showers", "🌦️"),
-    81: ("Moderate rain showers", "🌧️"), 82: ("Violent rain showers", "⛈️"),
-    85: ("Slight snow showers", "🌨️"), 86: ("Heavy snow showers", "❄️"),
-    95: ("Thunderstorm", "⛈️"), 96: ("Thunderstorm with slight hail", "⛈️"),
-    99: ("Thunderstorm with heavy hail", "⛈️"),
+    0: ("Clear sky", "wb_sunny"), 1: ("Mainly clear", "partly_cloudy_day"),
+    2: ("Partly cloudy", "partly_cloudy_day"), 3: ("Overcast", "cloud"),
+    45: ("Fog", "foggy"), 48: ("Depositing rime fog", "foggy"),
+    51: ("Light drizzle", "rainy"), 53: ("Moderate drizzle", "rainy"),
+    55: ("Dense drizzle", "rainy"), 56: ("Light freezing drizzle", "weather_snowy"),
+    57: ("Dense freezing drizzle", "weather_snowy"), 61: ("Slight rain", "rainy"),
+    63: ("Moderate rain", "rainy"), 65: ("Heavy rain", "rainy"),
+    66: ("Light freezing rain", "weather_snowy"), 67: ("Heavy freezing rain", "weather_snowy"),
+    71: ("Slight snow", "weather_snowy"), 73: ("Moderate snow", "weather_snowy"),
+    75: ("Heavy snow", "weather_snowy"), 77: ("Snow grains", "weather_snowy"),
+    80: ("Slight rain showers", "rainy"), 81: ("Moderate rain showers", "rainy"),
+    82: ("Violent rain showers", "rainy"), 85: ("Slight snow showers", "weather_snowy"),
+    86: ("Heavy snow showers", "weather_snowy"), 95: ("Thunderstorm", "thunderstorm"),
+    96: ("Thunderstorm with slight hail", "thunderstorm"),
+    99: ("Thunderstorm with heavy hail", "thunderstorm"),
 }
 
 # Approximate city-centre coordinates for common destinations in our dataset.
@@ -243,16 +246,16 @@ CURATED_COMMONS_FILE_TITLES: dict[str, tuple[str, ...]] = {
 
 def weather_description(code: Any) -> str:
     try:
-        return _WMO_WEATHER.get(int(code), ("Conditions unavailable", "🌡️"))[0]
+        return _WMO_WEATHER.get(int(code), ("Conditions unavailable", "thermostat"))[0]
     except (TypeError, ValueError):
         return "Conditions unavailable"
 
 
 def weather_icon(code: Any) -> str:
     try:
-        return _WMO_WEATHER.get(int(code), ("Conditions unavailable", "🌡️"))[1]
+        return _WMO_WEATHER.get(int(code), ("Conditions unavailable", "thermostat"))[1]
     except (TypeError, ValueError):
-        return "🌡️"
+        return "thermostat"
 
 
 def _get_json(url: str, timeout: int = 8) -> dict[str, Any]:

@@ -22,9 +22,9 @@ class LiveDataHelperTests(unittest.TestCase):
         self.assertEqual(weather_description(12345), "Conditions unavailable")
 
     def test_weather_icons(self):
-        self.assertEqual(weather_icon(0), "☀️")
-        self.assertEqual(weather_icon(65), "🌧️")
-        self.assertEqual(weather_icon(None), "🌡️")
+        self.assertEqual(weather_icon(0), "wb_sunny")
+        self.assertEqual(weather_icon(65), "rainy")
+        self.assertEqual(weather_icon(None), "thermostat")
 
     def test_commons_reuse_licenses(self):
         self.assertTrue(is_reusable_commons_license("CC BY-SA 4.0"))

@@ -19,27 +19,64 @@ class PageThemeTests(unittest.TestCase):
         accents = {theme["accent"] for theme in PAGE_THEMES.values()}
         self.assertEqual(len(accents), len(PAGE_THEMES))
 
-    def test_navigation_has_button_specific_styles_not_radio_pills(self):
-        css = page_css(page_theme("🌏 Explore India"))
-        self.assertIn("st-key-site-navigation", css)
+    def test_navigation_has_left_sidebar_button_styles_not_radio_pills(self):
+        css = page_css(page_theme("Explore India"))
+        self.assertIn('[data-testid="stSidebar"]', css)
         self.assertIn("st-key-navigation_", css)
+        self.assertIn("sidebar-brand", css)
         self.assertNotIn("stPills", css)
 
+    def test_theme_toggle_is_round_and_icon_only(self):
+        css = page_css(page_theme("Explore India"))
+        self.assertIn(".st-key-ite_toggle_appearance button", css)
+        self.assertIn("border-radius:50% !important", css)
+        self.assertIn("width:2.8rem !important", css)
+
     def test_navigation_selected_state_forces_white_text_on_deep_emerald(self):
-        css = page_css(page_theme("✨ AI Discover"))
+        css = page_css(page_theme("AI Discover"))
         self.assertIn('background:#075B4F !important', css)
         self.assertIn('color:#FFFFFF !important', css)
         self.assertIn('data-testid="stBaseButton-primary"', css)
         self.assertGreaterEqual(contrast_ratio("#FFFFFF", "#075B4F"), 7.0)
 
+    def test_sidebar_navigation_uses_a_fixed_icon_column_and_left_aligned_labels(self):
+        css = page_css(page_theme("Explore India"))
+        self.assertIn('button > div', css)
+        self.assertIn('justify-content:flex-start !important', css)
+        self.assertIn('button [data-testid="stMarkdownContainer"] p', css)
+        self.assertIn('button [data-testid="stIconMaterial"] + *', css)
+        self.assertIn('text-align:left !important', css)
+        self.assertIn('flex:0 0 1.45rem !important', css)
+
+    def test_sidebar_icons_are_filled_high_contrast_material_symbols(self):
+        css = page_css(page_theme("Explore India"))
+        self.assertIn("font-variation-settings:'FILL' 1,'wght' 650,'GRAD' 0,'opsz' 24", css)
+        self.assertIn('font-size:1.32rem !important', css)
+        self.assertIn('opacity:1 !important', css)
+
+    def test_editorial_masthead_has_no_large_card_or_gradient_treatment(self):
+        css = page_css(page_theme("Explore India"))
+        self.assertIn('.site-masthead', css)
+        self.assertIn('background:transparent !important', css)
+        self.assertIn('box-shadow:none !important', css)
+        self.assertIn('.site-masthead__side-note', css)
+
+    def test_theme_toggle_is_centered_in_its_slot_and_icon(self):
+        css = page_css(page_theme("Explore India"))
+        self.assertIn('align-items:center !important', css)
+        self.assertIn('justify-content:center !important', css)
+        self.assertIn('margin:0 auto !important', css)
+        self.assertIn('width:46px !important', css)
+        self.assertIn('height:46px !important', css)
+
     def test_alert_text_uses_high_contrast_light_surface(self):
-        css = page_css(page_theme("🏨 Hotels & Stays"))
+        css = page_css(page_theme("Hotels & Stays"))
         self.assertIn("background:#EAF3EF", css)
         self.assertIn("color:#173C35", css)
         self.assertGreaterEqual(contrast_ratio("#173C35", "#EAF3EF"), 7.0)
 
     def test_app_owned_status_notices_have_explicit_light_backgrounds_and_contrast(self):
-        css = page_css(page_theme("🌏 Explore India"))
+        css = page_css(page_theme("Explore India"))
         self.assertIn(".ite-notice--info", css)
         self.assertIn(".ite-notice--success", css)
         self.assertIn(".ite-notice--warning", css)
@@ -57,11 +94,24 @@ class PageThemeTests(unittest.TestCase):
                 self.assertGreaterEqual(contrast_ratio(theme["accent"], theme["surface"]), 4.5)
 
     def test_fullscreen_image_viewer_is_contain_fit_and_bounded(self):
-        css = page_css(page_theme("🌏 Explore India"))
+        css = page_css(page_theme("Explore India"))
         self.assertIn(".ite-lightbox", css)
         self.assertIn("object-fit:contain", css)
         self.assertIn("max-height:100%", css)
         self.assertIn("height:min(72vh,760px)", css)
+
+    def test_native_fullscreen_photo_does_not_inherit_thumbnail_crop_dimensions(self):
+        css = page_css(page_theme("Explore India"))
+        self.assertIn("aspect-ratio:3 / 2", css)
+        self.assertIn('[data-testid="stImageFullscreen"] img', css)
+        self.assertIn('[data-testid="stImageViewer"] img', css)
+        self.assertIn('[aria-modal="true"] img', css)
+        self.assertIn("max-width:94vw", css)
+        self.assertIn("max-height:88vh", css)
+        self.assertIn("object-fit:contain !important", css)
+        self.assertNotIn("height:340px !important", css)
+        self.assertNotIn("height:205px !important", css)
+        self.assertNotIn("height:142px !important", css)
 
     def test_shared_canvas_has_sufficient_contrast_tokens(self):
         for theme in PAGE_THEMES.values():
@@ -70,7 +120,7 @@ class PageThemeTests(unittest.TestCase):
 
 
     def test_dark_mode_has_dark_canvas_surfaces_and_readable_text(self):
-        css = page_css(page_theme("🌏 Explore India"), "Dark")
+        css = page_css(page_theme("Explore India"), "Dark")
         self.assertIn("color-scheme: dark", css)
         self.assertIn("--ite-canvas: #1B2521", css)
         self.assertIn("background:#2C3A34", css)
@@ -80,31 +130,31 @@ class PageThemeTests(unittest.TestCase):
         self.assertGreaterEqual(contrast_ratio("#BECCC3", "#1B2521"), 7.0)
 
     def test_system_mode_uses_os_preference_to_switch_dark_overrides(self):
-        css = page_css(page_theme("🌏 Explore India"), "System")
+        css = page_css(page_theme("Explore India"), "System")
         self.assertIn("color-scheme: light", css)
         self.assertIn("@media (prefers-color-scheme: dark)", css)
         self.assertIn("color-scheme: dark", css)
         self.assertIn("--ite-canvas: #1B2521", css)
 
     def test_light_mode_stays_light_and_does_not_apply_dark_overrides(self):
-        css = page_css(page_theme("🌏 Explore India"), "Light")
+        css = page_css(page_theme("Explore India"), "Light")
         self.assertIn("color-scheme: light", css)
         self.assertNotIn("--ite-canvas: #101A18", css)
         self.assertNotIn("@media (prefers-color-scheme: dark)", css)
 
     def test_unknown_page_uses_safe_default(self):
-        self.assertEqual(page_theme("unknown"), page_theme("🌏 Explore India"))
+        self.assertEqual(page_theme("unknown"), page_theme("Explore India"))
 
 
     def test_custom_hero_and_destination_paragraphs_override_webkit_text_fill(self):
-        css = page_css(page_theme("✨ AI Discover"))
+        css = page_css(page_theme("AI Discover"))
         self.assertIn("-webkit-text-fill-color:rgba(255,252,244,.94) !important", css)
         self.assertIn("-webkit-text-fill-color:rgba(255,255,255,.93) !important", css)
         self.assertIn("-webkit-text-fill-color:rgba(255,255,255,.94) !important", css)
 
 
     def test_dark_mode_uses_soft_layered_forest_surfaces_not_near_black_cards(self):
-        css = page_css(page_theme("🌏 Explore India"), "Dark")
+        css = page_css(page_theme("Explore India"), "Dark")
         self.assertIn("--ite-canvas: #1B2521", css)
         self.assertIn("--ite-surface: #2C3A34", css)
         self.assertIn("background:#35473F !important", css)
@@ -114,7 +164,7 @@ class PageThemeTests(unittest.TestCase):
         self.assertGreaterEqual(contrast_ratio("#BECCC3", "#1B2521"), 7.0)
 
     def test_dark_mode_styles_enabled_and_disabled_buttons_with_soft_surfaces(self):
-        css = page_css(page_theme("✨ AI Discover"), "Dark")
+        css = page_css(page_theme("AI Discover"), "Dark")
         self.assertIn("button:disabled", css)
         self.assertIn("button[aria-disabled=\"true\"]", css)
         self.assertIn("background:#35473F !important", css)
@@ -122,7 +172,7 @@ class PageThemeTests(unittest.TestCase):
         self.assertIn("-webkit-text-fill-color:#B8C8BE !important", css)
 
     def test_dark_mode_covers_baseweb_selects_and_number_input_controls(self):
-        css = page_css(page_theme("✨ AI Discover"), "Dark")
+        css = page_css(page_theme("AI Discover"), "Dark")
         self.assertIn('div[data-baseweb="select"] [role="combobox"]', css)
         self.assertIn('[data-testid="stNumberInput"] button', css)
         self.assertIn('div[data-baseweb="input"] > div', css)

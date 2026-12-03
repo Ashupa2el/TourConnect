@@ -20,9 +20,11 @@ class StreamlitToolbarConfigTests(unittest.TestCase):
         self.assertNotIn("light", theme)
         self.assertNotIn("dark", theme)
         # A single Streamlit theme hides the duplicate menu theme selector;
-        # the app provides its own System / Light / Dark control.
+        # the app provides its own circular Light / Dark toggle.
         app_source = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
-        self.assertIn('options=["System", "Light", "Dark"]', app_source)
+        self.assertIn('key="ite_toggle_appearance"', app_source)
+        self.assertIn('def toggle_appearance()', app_source)
+        self.assertNotIn('st.segmented_control(', app_source)
 
 
 if __name__ == "__main__":

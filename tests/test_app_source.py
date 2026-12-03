@@ -14,18 +14,57 @@ class AppSourceRegressionTests(unittest.TestCase):
     def test_deprecated_container_width_argument_is_absent(self):
         self.assertNotIn("use_container_width", self.source)
 
-    def test_main_navigation_uses_two_rows_of_real_buttons(self):
-        self.assertIn('with st.container(key="site-navigation"):', self.source)
+    def test_main_navigation_is_pinned_in_the_left_sidebar(self):
+        self.assertIn('with st.sidebar:', self.source)
         self.assertIn('key=f"navigation_{page_index}"', self.source)
+        self.assertIn('icon=f":material/{PAGE_ICONS[page]}:"', self.source)
         self.assertIn('type="primary" if page == active_page else "secondary"', self.source)
-        self.assertIn('navigation_pages = PAGE_OPTIONS[row_number * 4:(row_number + 1) * 4]', self.source)
+        self.assertNotIn('st.container(key="site-navigation")', self.source)
         self.assertNotIn("st.pills(", self.source)
         self.assertNotIn("st.radio(", self.source)
 
-    def test_header_exposes_real_system_light_dark_appearance_control(self):
-        self.assertIn('options=["System", "Light", "Dark"]', self.source)
-        self.assertIn('key="ite_appearance_mode"', self.source)
+    def test_header_exposes_single_circular_light_dark_theme_toggle(self):
+        self.assertIn('key="ite_toggle_appearance"', self.source)
+        self.assertIn('icon=theme_icon', self.source)
+        self.assertIn('def toggle_appearance()', self.source)
         self.assertIn('page_css(page_palette, appearance_mode)', self.source)
+        self.assertNotIn('st.segmented_control(', self.source)
+
+    def test_navigation_labels_are_plain_text_with_material_icons(self):
+        page_options = self.source.split('PAGE_OPTIONS = [', 1)[1].split(']', 1)[0]
+        self.assertIn('"Explore India"', page_options)
+        self.assertNotIn('🌏', page_options)
+        self.assertNotIn('📍', page_options)
+        self.assertNotIn('✨', page_options)
+
+    def test_header_uses_editorial_masthead_instead_of_generic_brand_card(self):
+        self.assertIn('class="site-masthead"', self.source)
+        self.assertIn('site-masthead__eyebrow', self.source)
+        self.assertIn('site-masthead__title', self.source)
+        self.assertIn("class=\'site-status-line\'", self.source)
+        self.assertNotIn('<div class="brandbar">', self.source)
+        self.assertNotIn('DISCOVER · PLAN · EXPERIENCE</div></div>', self.source)
+
+    def test_sidebar_material_icon_set_is_consistent_and_explicitly_left_positioned(self):
+        expected_icons = {
+            '"Explore India": "travel_explore"',
+            '"Destination Guide": "map"',
+            '"AI Discover": "manage_search"',
+            '"Plan My Trip": "route"',
+            '"Hotels & Stays": "hotel"',
+            '"Travel Services": "directions_bus"',
+            '"My Wishlist": "bookmark"',
+            '"About": "info"',
+        }
+        for icon_mapping in expected_icons:
+            with self.subTest(icon_mapping=icon_mapping):
+                self.assertIn(icon_mapping, self.source)
+        self.assertIn('icon_position="left"', self.source)
+
+    def test_theme_toggle_is_centered_inside_its_header_slot(self):
+        self.assertIn('header_brand, header_theme = st.columns([12.0, 0.75]', self.source)
+        self.assertIn('key="ite_toggle_appearance"', self.source)
+        self.assertIn('icon_position="left"', self.source)
 
     def test_only_verified_image_bytes_are_sent_to_streamlit(self):
         self.assertIn("st.image(image_bytes, width=width, alt=alt)", self.source)
@@ -38,7 +77,14 @@ class AppSourceRegressionTests(unittest.TestCase):
         self.assertIn("render_commons_photo_gallery(", self.source)
         self.assertIn("globally_seen_photo_urls", self.source)
 
-    def test_fullscreen_viewer_is_custom_dialog_with_contain_fit_image(self):
+    def test_single_photo_uses_streamlit_native_fullscreen_control(self):
+        self.assertIn('st.image(image_bytes, width=width, alt=alt)', self.source)
+        self.assertNotIn('View full photo', self.source)
+        ui_css = (Path(__file__).resolve().parents[1] / "src" / "ui_design.py").read_text(encoding="utf-8")
+        self.assertIn("native image toolbar visible", ui_css)
+        self.assertNotIn('[data-testid="stElementToolbar"] {{ display:none', ui_css)
+
+    def test_multi_photo_gallery_dialog_preserves_contain_fit_navigation(self):
         self.assertIn('@st.dialog("Destination photo gallery", width="large")', self.source)
         self.assertIn("data:{mime};base64,", self.source)
         self.assertIn("ite-lightbox", self.source)
@@ -71,6 +117,19 @@ class AppSourceRegressionTests(unittest.TestCase):
 
     def test_destination_hero_photo_has_a_scoped_layout_container(self):
         self.assertIn('st.container(key="destination-hero-photo")', self.source)
+
+    def test_destination_guide_actions_have_a_visible_gap_below_the_hero_card(self):
+        guide_start = self.source.index('# ----------------------------- DESTINATION GUIDE -----------------------------')
+        guide_end = self.source.index('# -----------------------------', guide_start + 20)
+        guide = self.source[guide_start:guide_end]
+        panel = guide.index("class='guide-copy-panel'")
+        spacer = guide.index("guide-action-spacer")
+        action = guide.index('st.button("Discover attractions"')
+        self.assertLess(panel, spacer)
+        self.assertLess(spacer, action)
+        ui_css = (Path(__file__).resolve().parents[1] / "src" / "ui_design.py").read_text(encoding="utf-8")
+        self.assertIn(".guide-action-spacer", ui_css)
+        self.assertIn("height:1rem", ui_css)
 
     def test_explore_page_has_no_nested_city_and_feature_columns(self):
         explore_start = self.source.index('# ----------------------------- EXPLORE INDIA -----------------------------')
@@ -118,6 +177,21 @@ class AppSourceRegressionTests(unittest.TestCase):
         self.assertNotIn("st.success(", self.source)
         self.assertNotIn("st.warning(", self.source)
         self.assertNotIn("st.error(", self.source)
+
+    def test_user_interface_uses_material_icons_instead_of_emoji_glyphs(self):
+        source_files = [
+            Path(__file__).resolve().parents[1] / "app.py",
+            Path(__file__).resolve().parents[1] / "src" / "destination_catalog.py",
+            Path(__file__).resolve().parents[1] / "src" / "live_data.py",
+        ]
+        emoji_ranges = ((0x1F000, 0x1FAFF), (0x2600, 0x27BF), (0x2300, 0x23FF))
+        for path in source_files:
+            text = path.read_text(encoding="utf-8")
+            pictographs = [
+                character for character in text
+                if any(start <= ord(character) <= end for start, end in emoji_ranges)
+            ]
+            self.assertEqual(pictographs, [], f"Emoji glyph remains in {path.name}")
 
 
 if __name__ == "__main__":

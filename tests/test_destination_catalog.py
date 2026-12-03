@@ -1,7 +1,7 @@
 import unittest
 import pandas as pd
 
-from src.destination_catalog import attraction_photo_query_variants, best_destination_photo_query, destination_profile
+from src.destination_catalog import CITY_PROFILES, attraction_photo_query_variants, best_destination_photo_query, destination_profile
 
 
 class DestinationCatalogPhotoTests(unittest.TestCase):
@@ -44,6 +44,11 @@ class DestinationCatalogPhotoTests(unittest.TestCase):
         self.assertIn("Sabarmati Ashram Ahmedabad", variants)
         self.assertIn("Sabarmati Ashram Ahmedabad Gujarat", variants)
         self.assertEqual(len(variants), len({value.casefold() for value in variants}))
+
+    def test_destination_profile_icons_are_material_symbol_names(self):
+        for city, profile in CITY_PROFILES.items():
+            with self.subTest(city=city):
+                self.assertRegex(profile.get("icon", ""), r"^[a-z][a-z0-9_]*$")
 
 
 if __name__ == "__main__":

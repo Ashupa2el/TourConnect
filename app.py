@@ -32,9 +32,8 @@ from src.ui_design import page_theme, page_css
 
 st.set_page_config(
     page_title="India Tourism Explorer | Discover · Plan · Experience",
-    page_icon="🧭",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
 
@@ -159,6 +158,22 @@ def destination_photo_anchor(city: str, state: str, frame: pd.DataFrame | None =
     return best_destination_photo_query(city, state, frame if frame is not None else attractions)
 
 
+def weather_material_icon(condition: str) -> str:
+    """Map a model weather description to a consistent Material Symbol."""
+    label = str(condition or "").casefold()
+    if "thunder" in label or "storm" in label:
+        return "thunderstorm"
+    if "snow" in label or "sleet" in label:
+        return "weather_snowy"
+    if "rain" in label or "drizzle" in label or "shower" in label:
+        return "rainy"
+    if "cloud" in label or "overcast" in label or "fog" in label:
+        return "cloud"
+    if "clear" in label or "sun" in label:
+        return "wb_sunny"
+    return "partly_cloudy_day"
+
+
 def format_price(value) -> str:
     try:
         if pd.isna(value):
@@ -261,21 +276,21 @@ def show_photo_gallery_dialog(photos: list[dict], title: str, gallery_key: str) 
         previous_col, next_col = st.columns(2)
         with previous_col:
             st.button(
-                "← Previous photo", key=f"{state_key}_previous", width="stretch",
+                "Previous photo", icon=":material/chevron_left:", key=f"{state_key}_previous", width="stretch",
                 on_click=_move_gallery_index, args=(state_key, -1, len(photos)),
             )
         with next_col:
             st.button(
-                "Next photo →", key=f"{state_key}_next", width="stretch",
+                "Next photo", icon=":material/chevron_right:", icon_position="right", key=f"{state_key}_next", width="stretch",
                 on_click=_move_gallery_index, args=(state_key, 1, len(photos)),
             )
 
 
 def render_commons_photo(
     photo: dict | None, width: str = "stretch", *,
-    mode: str = "card", slot_key: str = "photo", show_viewer: bool = False,
+    mode: str = "card", slot_key: str = "photo",
 ) -> bool:
-    """Render only validated image bytes inside a scoped slot with optional custom viewer."""
+    """Render validated image bytes; Streamlit supplies the native fullscreen control."""
     if not photo or not photo.get("image_url"):
         return False
     image_bytes = get_cached_commons_image(str(photo["image_url"]))
@@ -285,10 +300,9 @@ def render_commons_photo(
     safe_slot = _photo_key(slot_key)
     alt = safe_text(photo.get("subject"), safe_text(photo.get("title"), "Indian travel photograph"))
     with st.container(key=f"ite-photo-{mode}-{safe_slot}"):
+        # Streamlit's native image toolbar opens the original image in its
+        # contain-fit fullscreen viewer. Do not add a second custom button.
         st.image(image_bytes, width=width, alt=alt)
-        if show_viewer:
-            if st.button("View full photo", key=f"ite_view_photo_{safe_slot}", width="content"):
-                show_photo_gallery_dialog([photo], alt, f"single-{safe_slot}")
     st.markdown(photo_credit_html(photo), unsafe_allow_html=True)
     return True
 
@@ -315,17 +329,17 @@ def render_commons_photo_gallery(photos: list[dict] | None, title: str, gallery_
     for index, (column, photo) in enumerate(zip(columns, valid_photos)):
         with column:
             render_commons_photo(
-                photo, mode="gallery", slot_key=f"{gallery_key}-{index}", show_viewer=False,
+                photo, mode="gallery", slot_key=f"{gallery_key}-{index}",
             )
     label = "View photo gallery" if len(valid_photos) > 1 else "View photo"
-    if st.button(f"↗ {label} ({len(valid_photos)})", key=f"ite_open_gallery_{_photo_key(gallery_key)}", width="content"):
+    if st.button(f"{label} ({len(valid_photos)})", icon=":material/photo_library:", key=f"ite_open_gallery_{_photo_key(gallery_key)}", width="content"):
         st.session_state[f"ite_gallery_index_{_photo_key(gallery_key)}"] = 0
         show_photo_gallery_dialog(valid_photos, title, gallery_key)
     return True
 
 
 def visual_fallback_html(
-    title: str, subtitle: str, icon: str = "🧭", variant: str = "explore", hero: bool = False
+    title: str, subtitle: str, icon: str = "", variant: str = "explore", hero: bool = False
 ) -> str:
     """Render a designed editorial illustration when a reusable photo is unavailable.
 
@@ -347,7 +361,7 @@ def visual_fallback_html(
 
 
 def render_page_hero(eyebrow: str, title: str, copy: str, photo_query: str,
-                     variant: str, fallback_icon: str = "🇮🇳") -> dict | None:
+                     variant: str, fallback_icon: str = "") -> dict | None:
     """Render a page-specific hero while keeping the same site-wide brand system."""
     safe_variant = variant if variant in {"explore", "discover", "plan", "hotels", "services", "wishlist", "about"} else "explore"
     photo = get_cached_commons_photo(photo_query)
@@ -357,7 +371,7 @@ def render_page_hero(eyebrow: str, title: str, copy: str, photo_query: str,
 
     def image_panel(fallback_title: str, fallback_subtitle: str) -> None:
         with st.container(key=f"hero-photo-{safe_variant}"):
-            if not render_commons_photo(photo, mode="hero", slot_key=f"page-{safe_variant}", show_viewer=True):
+            if not render_commons_photo(photo, mode="hero", slot_key=f"page-{safe_variant}"):
                 st.markdown(
                     visual_fallback_html(fallback_title, fallback_subtitle, fallback_icon, safe_variant, hero=True),
                     unsafe_allow_html=True,
@@ -406,7 +420,7 @@ def render_page_hero(eyebrow: str, title: str, copy: str, photo_query: str,
         with copy_col:
             st.markdown(
                 f"<section class='service-editorial-copy'><span>{html_escape(eyebrow)}</span><h1>{html_escape(title)}</h1>"
-                f"<p>{html_escape(copy)}</p><div class='service-shortcuts'><b>🧭 Tour operators</b><b>🚗 Transport</b><b>🥾 Adventure</b></div></section>",
+                f"<p>{html_escape(copy)}</p><div class='service-shortcuts'><b>Tour operators</b><b>Transport</b><b>Adventure</b></div></section>",
                 unsafe_allow_html=True,
             )
         with photo_col:
@@ -418,16 +432,28 @@ def render_attraction_photo_card(item: pd.Series, photo: dict | None, key_prefix
     name = safe_text(item.get("attraction_name"))
     city = safe_text(item.get("city"))
     state = safe_text(item.get("state"))
-    if not render_commons_photo(photo, mode="card", slot_key=f"attraction-{_photo_key(name)}", show_viewer=True):
-        st.markdown(visual_fallback_html(name, f"{city}, {state}", "🏞️", "discover"), unsafe_allow_html=True)
+    if not render_commons_photo(photo, mode="card", slot_key=f"attraction-{_photo_key(name)}"):
+        st.markdown(visual_fallback_html(name, f"{city}, {state}", "", "discover"), unsafe_allow_html=True)
     st.markdown(f"#### {html_escape(name)}")
     st.caption(f"{city}, {state} · {safe_text(item.get('attraction_type'))}")
 
 
 PAGE_OPTIONS = [
-    "🌏 Explore India", "📍 Destination Guide", "✨ AI Discover", "🧳 Plan My Trip", "🏨 Hotels & Stays",
-    "🚕 Travel Services", "❤️ My Wishlist", "ℹ️ About",
+    "Explore India", "Destination Guide", "AI Discover", "Plan My Trip",
+    "Hotels & Stays", "Travel Services", "My Wishlist", "About",
 ]
+
+PAGE_ICONS = {
+    # Filled, familiar Material Symbols keep the sidebar visually consistent.
+    "Explore India": "travel_explore",
+    "Destination Guide": "map",
+    "AI Discover": "manage_search",
+    "Plan My Trip": "route",
+    "Hotels & Stays": "hotel",
+    "Travel Services": "directions_bus",
+    "My Wishlist": "bookmark",
+    "About": "info",
+}
 
 
 def set_active_page(page: str) -> None:
@@ -441,12 +467,18 @@ def navigate_to(page: str) -> None:
     set_active_page(page)
 
 
+def toggle_appearance() -> None:
+    """Switch between the two app-owned appearance palettes."""
+    current = st.session_state.get("ite_appearance_mode", "Light")
+    st.session_state["ite_appearance_mode"] = "Light" if current == "Dark" else "Dark"
+
+
 def set_theme(theme_key: str) -> None:
     if theme_key not in THEME_PRESETS:
         return
     st.session_state["rec_interests"] = THEME_PRESETS[theme_key]
     st.session_state["active_theme_label"] = theme_key
-    set_active_page("✨ AI Discover")
+    set_active_page("AI Discover")
 
 
 def set_destination(state: str, city: str) -> None:
@@ -456,14 +488,14 @@ def set_destination(state: str, city: str) -> None:
     st.session_state["rec_state_widget"] = state
     st.session_state["rec_city_widget"] = city
     st.session_state["active_destination_label"] = f"{city}, {state}"
-    set_active_page("✨ AI Discover")
+    set_active_page("AI Discover")
 
 
 def set_plan_destination(state: str, city: str) -> None:
     """Carry a selected attraction city into the trip-planner form."""
     st.session_state["plan_state"] = state
     st.session_state["plan_city"] = city
-    set_active_page("🧳 Plan My Trip")
+    set_active_page("Plan My Trip")
 
 
 def set_destination_guide(state: str, city: str) -> None:
@@ -471,21 +503,21 @@ def set_destination_guide(state: str, city: str) -> None:
     st.session_state["destination_state"] = state
     st.session_state["destination_city"] = city
     st.session_state["destination_pair_widget"] = (city, state)
-    set_active_page("📍 Destination Guide")
+    set_active_page("Destination Guide")
 
 
 def set_hotel_destination(state: str, city: str) -> None:
     """Pre-fill the hotel directory for a destination when the source has listings."""
     st.session_state["hotel_state_v19"] = state
     st.session_state["hotel_city_v19"] = city
-    set_active_page("🏨 Hotels & Stays")
+    set_active_page("Hotels & Stays")
 
 
 def set_services_destination(state: str, city: str) -> None:
     """Pre-fill the service directory for a destination."""
     st.session_state["service_state"] = state
     st.session_state["service_city"] = city
-    set_active_page("🚕 Travel Services")
+    set_active_page("Travel Services")
 
 
 THEME_PRESETS = {
@@ -501,13 +533,17 @@ for key, default in {
     "wishlist_attractions": {}, "wishlist_hotels": {}, "saved_itinerary": [],
     "rec_interests": ["Historical", "Nature"], "rec_state": "Any state",
     "rec_city": "Any city", "active_theme_label": "", "active_destination_label": "",
-    "active_page": "🌏 Explore India",
+    "active_page": "Explore India",
     "destination_state": "", "destination_city": "",
     "show_destination_gallery": False,
-    "ite_appearance_mode": "System",
+    "ite_appearance_mode": "Dark",
     "weather_snapshot": None, "weather_snapshot_key": None, "weather_error": "",
 }.items():
     st.session_state.setdefault(key, default)
+
+# Upgrade sessions from v1.14's three-way selector to the two-state toggle.
+if st.session_state.get("ite_appearance_mode") not in {"Light", "Dark"}:
+    st.session_state["ite_appearance_mode"] = "Dark"
 
 try:
     attractions = load_csv("attractions_clean.csv")
@@ -524,82 +560,102 @@ type_options = clean_options(attractions["attraction_type"])
 
 # Keep saved items in session state, not in a server-side user account.
 
-header_brand, header_appearance = st.columns([5.0, 2.15], gap="medium", vertical_alignment="center")
+header_brand, header_theme = st.columns([12.0, 0.75], gap="small", vertical_alignment="center")
 with header_brand:
     st.markdown("""
-    <div class="brandbar">
-      <div class="brandmark" aria-hidden="true">🧭</div>
-      <div><div class="brandname">India Tourism Explorer</div>
-      <div class="brandtag">DISCOVER · PLAN · EXPERIENCE</div></div>
-    </div>
+    <header class="site-masthead" aria-label="India Tourism Explorer">
+      <div class="site-masthead__mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="presentation" focusable="false">
+          <circle cx="24" cy="24" r="17.5" fill="none" stroke="#E8C77B" stroke-width="2.2"/>
+          <path d="M31.5 13.5 26.1 26.1 13.5 32.5 18.9 19.9Z" fill="#F7F1E4" stroke="#F7F1E4" stroke-linejoin="round" stroke-width="1.1"/>
+          <circle cx="24" cy="24" r="2.1" fill="#E8C77B"/>
+        </svg>
+      </div>
+      <div class="site-masthead__copy">
+        <div class="site-masthead__eyebrow">INDIA · TRAVEL DISCOVERY</div>
+        <div class="site-masthead__title">India Tourism Explorer</div>
+      </div>
+      <div class="site-masthead__side-note">Discover thoughtfully. Plan confidently.</div>
+    </header>
     """, unsafe_allow_html=True)
-with header_appearance:
-    st.markdown("<div class='ite-theme-control-label'>APPEARANCE</div>", unsafe_allow_html=True)
-    st.segmented_control(
-        "Appearance mode", options=["System", "Light", "Dark"], default="System",
-        key="ite_appearance_mode", label_visibility="collapsed", width="stretch",
+with header_theme:
+    appearance_mode = st.session_state.get("ite_appearance_mode", "Light")
+    target_mode = "Dark" if appearance_mode != "Dark" else "Light"
+    theme_icon = ":material/dark_mode:" if target_mode == "Dark" else ":material/light_mode:"
+    st.button(
+        " ", key="ite_toggle_appearance", icon=theme_icon, icon_position="left",
+        help=f"Switch to {target_mode.lower()} mode", on_click=toggle_appearance,
+        type="secondary", width="stretch",
     )
-st.caption("Student ML prototype · Historical data snapshots · No live booking or availability")
+st.markdown(
+    "<div class='site-status-line'>Student ML prototype · Historical data snapshots · No live booking or availability</div>",
+    unsafe_allow_html=True,
+)
 current_page = st.session_state.get("active_page", PAGE_OPTIONS[0])
 if current_page not in PAGE_OPTIONS:
     current_page = PAGE_OPTIONS[0]
 active_page = current_page
 
-# Inject the current page's design tokens before rendering navigation controls.
+# Inject the current page's design tokens before rendering the sidebar and page.
 page_palette = page_theme(active_page)
-appearance_mode = st.session_state.get("ite_appearance_mode", "System")
+appearance_mode = st.session_state.get("ite_appearance_mode", "Light")
 st.markdown(f"<style>{page_css(page_palette, appearance_mode)}</style>", unsafe_allow_html=True)
-st.markdown("<div class='live-kicker'>Navigate your journey</div>", unsafe_allow_html=True)
-with st.container(key="site-navigation"):
-    for row_number in range(2):
-        navigation_pages = PAGE_OPTIONS[row_number * 4:(row_number + 1) * 4]
-        navigation_columns = st.columns(4, gap="small")
-        for column, page in zip(navigation_columns, navigation_pages):
-            page_index = PAGE_OPTIONS.index(page)
-            with column:
-                st.button(
-                    page, key=f"navigation_{page_index}",
-                    type="primary" if page == active_page else "secondary",
-                    width="stretch", on_click=set_active_page, args=(page,),
-                )
+
+with st.sidebar:
+    st.markdown("""
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-kicker">YOUR JOURNEY</div>
+      <div class="sidebar-brandname">Explore India</div>
+      <div class="sidebar-brandtag">Destinations · Stays · Experiences</div>
+    </div>
+    <div class="sidebar-nav-label">MAIN MENU</div>
+    """, unsafe_allow_html=True)
+    for page_index, page in enumerate(PAGE_OPTIONS):
+        st.button(
+            page, key=f"navigation_{page_index}", icon=f":material/{PAGE_ICONS[page]}:",
+            icon_position="left", type="primary" if page == active_page else "secondary", width="stretch",
+            on_click=set_active_page, args=(page,),
+        )
+    st.markdown("<div class='sidebar-footer'>DISCOVER · PLAN · EXPERIENCE</div>", unsafe_allow_html=True)
 st.session_state["active_page"] = active_page
+
 st.divider()
 
 # ----------------------------- EXPLORE INDIA -----------------------------
-if active_page == "🌏 Explore India":
+if active_page == "Explore India":
     render_page_hero(
         "DISCOVER INDIA, ONE PLACE AT A TIME", "Find a place that feels like you.",
         "Explore heritage cities, spiritual journeys, nature escapes and local culture. Save places now and turn them into a trip plan when you are ready.",
-        destination_photo_anchor("Agra", "Uttar Pradesh", attractions), "explore", "🌄",
+        destination_photo_anchor("Agra", "Uttar Pradesh", attractions), "explore", "",
     )
     home_actions = st.columns(3)
-    for col, label, target, key in [
-        (home_actions[0], "✨ Discover destinations", "✨ AI Discover", "home_discover"),
-        (home_actions[1], "🧳 Build a trip plan", "🧳 Plan My Trip", "home_plan"),
-        (home_actions[2], "🏨 Find a place to stay", "🏨 Hotels & Stays", "home_stays"),
+    for col, label, target, key, icon_name in [
+        (home_actions[0], "Discover destinations", "AI Discover", "home_discover", "explore"),
+        (home_actions[1], "Build a trip plan", "Plan My Trip", "home_plan", "luggage"),
+        (home_actions[2], "Find a place to stay", "Hotels & Stays", "home_stays", "hotel"),
     ]:
         with col:
-            st.button(label, key=key, width="stretch", on_click=navigate_to, args=(target,))
+            st.button(label, key=key, icon=f":material/{icon_name}:", width="stretch", on_click=navigate_to, args=(target,))
 
     st.markdown('<div class="section-eyebrow">START WITH WHAT YOU LOVE</div>', unsafe_allow_html=True)
     st.header("Explore by experience")
     st.caption("Choose a travel mood to pre-fill the recommendation experience. Fine-tune your preferences in AI Discover.")
     theme_items = [
-        ("Heritage & History", "🏰", "Forts, palaces, monuments and living history"),
-        ("Spiritual Journeys", "🛕", "Temples, monasteries and sacred places"),
-        ("Nature Escapes", "🌿", "Lakes, hills, waterfalls and scenic places"),
-        ("Wildlife Trails", "🐅", "National parks, sanctuaries and biodiversity"),
-        ("Adventure Seekers", "🥾", "Trekking, outdoor activities and exploration"),
-        ("Culture & Local Life", "🎭", "Art, food, markets and cultural places"),
+        ("Heritage & History", "account_balance", "Forts, palaces, monuments and living history"),
+        ("Spiritual Journeys", "temple_hindu", "Temples, monasteries and sacred places"),
+        ("Nature Escapes", "landscape", "Lakes, hills, waterfalls and scenic places"),
+        ("Wildlife Trails", "pets", "National parks, sanctuaries and biodiversity"),
+        ("Adventure Seekers", "hiking", "Trekking, outdoor activities and exploration"),
+        ("Culture & Local Life", "theater_comedy", "Art, food, markets and cultural places"),
     ]
     for row_start in (0, 3):
         cols = st.columns(3, gap="medium")
-        for col, (label, emoji, description) in zip(cols, theme_items[row_start:row_start + 3]):
+        for col, (label, icon_name, description) in zip(cols, theme_items[row_start:row_start + 3]):
             with col:
                 with st.container(border=True):
-                    st.markdown(f"### {emoji} {label}")
+                    st.markdown(f"### :material/{icon_name}: {label}")
                     st.caption(description)
-                    st.button("Explore this theme →", key=f"theme_{row_start}_{label}", width="stretch",
+                    st.button("Explore this theme", icon=":material/arrow_forward:", key=f"theme_{row_start}_{label}", width="stretch",
                               on_click=set_theme, args=(label,))
     if st.session_state.get("active_theme_label"):
         render_success(f"{st.session_state['active_theme_label']} selected. Your AI Discover preferences are ready.")
@@ -633,11 +689,11 @@ if active_page == "🌏 Explore India":
                 with st.container(border=True):
                     if not render_commons_photo(photo, mode="card", slot_key=f"city-{_photo_key(city_name)}"):
                         profile = destination_profile(city_name, state_name)
-                        st.markdown(visual_fallback_html(city_name, state_name, profile.get("icon", "📍"), "explore"), unsafe_allow_html=True)
+                        st.markdown(visual_fallback_html(city_name, state_name, profile.get("icon", ""), "explore"), unsafe_allow_html=True)
                     st.markdown(f"<div class='destination-card-title'>{html_escape(city_name)}</div>", unsafe_allow_html=True)
                     st.caption(state_name)
                     st.markdown(f"<div class='destination-count'><strong>{int(item['attraction_count'])}</strong><span>places in our catalogue</span></div>", unsafe_allow_html=True)
-                    st.button("Explore destination →", key=f"dest_{row_index}_{city_name}", width="stretch",
+                    st.button("Explore destination", icon=":material/arrow_forward:", key=f"dest_{row_index}_{city_name}", width="stretch",
                               on_click=set_destination_guide, args=(state_name, city_name))
 
     if st.session_state.get("active_destination_label"):
@@ -662,17 +718,17 @@ if active_page == "🌏 Explore India":
         with col:
             with st.container(border=True):
                 if not render_commons_photo(photo, mode="card", slot_key=f"featured-{_photo_key(name)}"):
-                    st.markdown(visual_fallback_html(name, f"{city_name}, {state_name}", "✨", "discover"), unsafe_allow_html=True)
+                    st.markdown(visual_fallback_html(name, f"{city_name}, {state_name}", "", "discover"), unsafe_allow_html=True)
                 st.markdown(f"#### {html_escape(name)}")
                 st.caption(f"{city_name}, {state_name} · {safe_text(item['attraction_type'])}")
-                st.markdown(f"⭐ **{float(item['google_rating']):.1f}/5** <span class='small-note'>Source dataset rating</span>", unsafe_allow_html=True)
+                st.markdown(f":material/star: **{float(item['google_rating']):.1f}/5** <span class='small-note'>Source dataset rating</span>", unsafe_allow_html=True)
                 attr_id = str(item["attraction_id"])
-                st.button("♡ Save place", key=f"home_save_{attr_id}", width="stretch", on_click=add_to_wishlist,
+                st.button("Save place", icon=":material/favorite_border:", key=f"home_save_{attr_id}", width="stretch", on_click=add_to_wishlist,
                           args=("wishlist_attractions", attr_id, {
                               "id": attr_id, "name": name, "city": city_name, "state": state_name,
                               "type": safe_text(item["attraction_type"]), "rating": float(item["google_rating"]),
                           }))
-                st.button("Plan around this place", key=f"home_plan_{attr_id}", width="stretch",
+                st.button("Plan around this place", icon=":material/route:", key=f"home_plan_{attr_id}", width="stretch",
                           on_click=set_plan_destination, args=(state_name, city_name))
 
     st.divider()
@@ -693,7 +749,7 @@ if active_page == "🌏 Explore India":
         ) if weather_city_pairs else default_pair
     with wcol2:
         st.write("")
-        refresh_weather = st.button("↻ Refresh weather", key="refresh_weather", width="stretch")
+        refresh_weather = st.button("Refresh weather", icon=":material/refresh:", key="refresh_weather", width="stretch")
     weather_key = tuple(selected_weather_pair)
     if refresh_weather:
         get_cached_weather.clear()
@@ -713,7 +769,8 @@ if active_page == "🌏 Explore India":
         with st.container(border=True):
             wx_title, wx_temp = st.columns([2.2, 1])
             with wx_title:
-                st.markdown(f"### {live_weather['icon']} {live_weather['condition']}")
+                weather_symbol = safe_text(live_weather.get("icon"), weather_material_icon(live_weather["condition"]))
+                st.markdown(f"### :material/{weather_symbol}: {live_weather['condition']}")
                 st.markdown(f"**{live_weather['city']}, {live_weather['state']}**")
                 st.caption(f"Updated: {live_weather['updated_at']} · {live_weather['timezone']}")
             with wx_temp:
@@ -740,21 +797,21 @@ if active_page == "🌏 Explore India":
     st.header("From discovery to a journey")
     flow_cols = st.columns(4)
     flow_steps = [
-        ("01", "Discover", "Get attraction ideas matched to your interests.", "✨ AI Discover", "Open AI Discover →"),
-        ("02", "Plan", "Arrange a draft itinerary over your chosen days.", "🧳 Plan My Trip", "Build my itinerary →"),
-        ("03", "Stay", "Browse historical hotel listings by city and budget.", "🏨 Hotels & Stays", "Explore stays →"),
-        ("04", "Connect", "Explore tourism operators and transport providers.", "🚕 Travel Services", "Find travel services →"),
+        ("01", "Discover", "Get attraction ideas matched to your interests.", "AI Discover", "Open AI Discover", "auto_awesome"),
+        ("02", "Plan", "Arrange a draft itinerary over your chosen days.", "Plan My Trip", "Build my itinerary", "route"),
+        ("03", "Stay", "Browse historical hotel listings by city and budget.", "Hotels & Stays", "Explore stays", "hotel"),
+        ("04", "Connect", "Explore tourism operators and transport providers.", "Travel Services", "Find travel services", "commute"),
     ]
-    for col, (num, title, desc, target_page, button_label) in zip(flow_cols, flow_steps):
+    for col, (num, title, desc, target_page, button_label, icon_name) in zip(flow_cols, flow_steps):
         with col:
             with st.container(border=True):
                 st.markdown(f"<div class='section-eyebrow'>{num}</div>", unsafe_allow_html=True)
                 st.markdown(f"<div class='flow-title'>{title}</div>", unsafe_allow_html=True)
                 st.caption(desc)
-                st.button(button_label, key=f"flow_nav_{num}", width="stretch", on_click=navigate_to, args=(target_page,))
+                st.button(button_label, icon=f":material/{icon_name}:", key=f"flow_nav_{num}", width="stretch", on_click=navigate_to, args=(target_page,))
 
 # ----------------------------- DESTINATION GUIDE -----------------------------
-elif active_page == "📍 Destination Guide":
+elif active_page == "Destination Guide":
     available_pairs = (
         attractions[["city", "state"]].dropna().astype(str).drop_duplicates()
         .sort_values(["state", "city"]).itertuples(index=False, name=None)
@@ -791,7 +848,7 @@ elif active_page == "📍 Destination Guide":
     hero_image_col, hero_copy_col = st.columns([1.08, 1.12], gap="large", vertical_alignment="center")
     with hero_image_col:
         with st.container(key="destination-hero-photo"):
-            if not render_commons_photo(guide_photo, mode="hero", slot_key="destination-guide", show_viewer=True):
+            if not render_commons_photo(guide_photo, mode="hero", slot_key="destination-guide"):
                 st.markdown(
                     visual_fallback_html(guide_city, guide_state, profile.get("icon", ""), "destination", hero=True),
                     unsafe_allow_html=True,
@@ -802,9 +859,11 @@ elif active_page == "📍 Destination Guide":
             f"<h1>{html_escape(guide_city)}</h1><p>{html_escape(guide_state)}, India · {html_escape(profile.get('intro', 'Explore this destination using the records in our project catalogue.'))}</p></section>",
             unsafe_allow_html=True,
         )
-        st.button("✨ Discover attractions", key="guide_ai_discover", type="primary", width="stretch",
+        # Keep the action buttons visually separate from the destination hero card.
+        st.markdown("<div class='guide-action-spacer' aria-hidden='true'></div>", unsafe_allow_html=True)
+        st.button("Discover attractions", icon=":material/explore:", key="guide_ai_discover", type="primary", width="stretch",
                   on_click=set_destination, args=(guide_state, guide_city))
-        st.button("🧳 Plan a trip here", key="guide_plan_trip", width="stretch",
+        st.button("Plan a trip here", icon=":material/luggage:", key="guide_plan_trip", width="stretch",
                   on_click=set_plan_destination, args=(guide_state, guide_city))
         official_url = profile.get("official_url")
         if official_url:
@@ -844,12 +903,12 @@ elif active_page == "📍 Destination Guide":
                 place_name = safe_text(place.get("attraction_name"))
                 with col:
                     with st.container(border=True):
-                        if not render_commons_photo(photo, mode="card", slot_key=f"guide-attraction-{_photo_key(place_name)}", show_viewer=True):
-                            st.markdown(visual_fallback_html(place_name, f"{guide_city}, {guide_state}", "🏞️", "destination"), unsafe_allow_html=True)
+                        if not render_commons_photo(photo, mode="card", slot_key=f"guide-attraction-{_photo_key(place_name)}"):
+                            st.markdown(visual_fallback_html(place_name, f"{guide_city}, {guide_state}", "", "destination"), unsafe_allow_html=True)
                         st.markdown(f"#### {html_escape(place_name)}")
                         st.caption(f"{safe_text(place.get('attraction_type'))} · {safe_text(place.get('significance'))}")
                         p_rating = pd.to_numeric(pd.Series([place.get("google_rating")]), errors="coerce").iloc[0]
-                        rating_label = f"⭐ {p_rating:.1f}/5" if pd.notna(p_rating) else "Rating not listed"
+                        rating_label = f"{p_rating:.1f}/5" if pd.notna(p_rating) else "Rating not listed"
                         fee_label = format_price(place.get("entrance_fee_inr"))
                         st.markdown(
                             f"<div class='attraction-facts'><span>{html_escape(rating_label)}</span><span>{html_escape(fee_label)}</span></div>",
@@ -865,7 +924,7 @@ elif active_page == "📍 Destination Guide":
                             if photo:
                                 st.markdown(f"[Image source and licence ↗]({photo['source_url']})")
                         attraction_id = str(place.get("attraction_id", place_name))
-                        st.button("♡ Save place", key=f"guide_save_{attraction_id}", width="stretch",
+                        st.button("Save place", icon=":material/favorite_border:", key=f"guide_save_{attraction_id}", width="stretch",
                                   on_click=add_to_wishlist, args=("wishlist_attractions", attraction_id, {
                                       "id": attraction_id, "name": place_name, "city": guide_city, "state": guide_state,
                                       "type": safe_text(place.get("attraction_type")),
@@ -892,7 +951,7 @@ elif active_page == "📍 Destination Guide":
                         st.markdown(f"**Source rating:** {rating:.1f}/5" if pd.notna(rating) else "**Source rating:** Not listed")
                         st.markdown(f"**{format_price(hotel.get('Price_Per_Night_INR'))}** <span class='small-note'>per night in historical source data</span>", unsafe_allow_html=True)
                         hid = str(hotel.get("Hotel_ID"))
-                        st.button("♡ Save stay", key=f"guide_save_hotel_{hid}", width="stretch",
+                        st.button("Save stay", icon=":material/favorite_border:", key=f"guide_save_hotel_{hid}", width="stretch",
                                   on_click=add_to_wishlist, args=("wishlist_hotels", hid, {
                                       "id": hid, "name": safe_text(hotel.get("Hotel_Name")), "city": guide_city,
                                       "state": guide_state, "type": safe_text(hotel.get("Property_Type")),
@@ -900,11 +959,11 @@ elif active_page == "📍 Destination Guide":
                                       "rating": safe_text(hotel.get("Rating_5_Scale")),
                                       "source": safe_text(hotel.get("Source_Platform")),
                                   }))
-        st.button("Explore all stays in this city →", key="guide_all_hotels", on_click=set_hotel_destination,
+        st.button("Explore all stays in this city", icon=":material/hotel:", key="guide_all_hotels", on_click=set_hotel_destination,
                   args=(guide_state, guide_city))
     else:
         render_info("No hotel records in our current snapshot match this city exactly. Browse other destinations in the Hotels & Stays directory.")
-        st.button("Browse all hotel listings →", key="guide_browse_hotels", on_click=navigate_to, args=("🏨 Hotels & Stays",))
+        st.button("Browse all hotel listings", icon=":material/hotel:", key="guide_browse_hotels", on_click=navigate_to, args=("Hotels & Stays",))
 
     st.markdown('<div class="destination-section"><strong>Local travel and tourism services</strong><span class="line"></span></div>', unsafe_allow_html=True)
     if not city_services.empty:
@@ -923,7 +982,7 @@ elif active_page == "📍 Destination Guide":
                             st.write(f"Phone: {safe_text(service.get('phone'))}")
                             st.write(f"Email: {safe_text(service.get('email'))}")
                             st.caption("Reference extract from 2019. Independently verify details before use.")
-        st.button("Explore all providers in this city →", key="guide_all_services", on_click=set_services_destination,
+        st.button("Explore all providers in this city", icon=":material/arrow_forward:", key="guide_all_services", on_click=set_services_destination,
                   args=(guide_state, guide_city))
     else:
         render_info("No provider record in the current historical directory matches this city exactly.")
@@ -931,7 +990,7 @@ elif active_page == "📍 Destination Guide":
     st.markdown('<div class="destination-section"><strong>Weather and practical planning</strong><span class="line"></span></div>', unsafe_allow_html=True)
     st.caption("Check current model-based conditions and a five-day forecast. This requires internet access and uses approximate city-centre coordinates only when geocoding cannot resolve a known destination.")
     guide_weather_key = (guide_city, guide_state)
-    if st.button("🌦️ Check destination weather", key="guide_weather_button", type="primary"):
+    if st.button("Check destination weather", icon=":material/wb_sunny:", key="guide_weather_button", type="primary"):
         try:
             with st.spinner(f"Checking weather for {guide_city}..."):
                 guide_weather = get_cached_weather(guide_city, guide_state)
@@ -946,7 +1005,7 @@ elif active_page == "📍 Destination Guide":
     if guide_weather and st.session_state.get("guide_weather_key") == guide_weather_key:
         with st.container(border=True):
             wc1, wc2, wc3, wc4 = st.columns(4)
-            wc1.metric("Conditions", f"{guide_weather['icon']} {guide_weather['condition']}")
+            wc1.metric("Conditions", guide_weather["condition"])
             wc2.metric("Temperature", f"{float(guide_weather['temperature_c']):.1f} °C")
             wc3.metric("Humidity", f"{guide_weather['humidity_pct']}%" if guide_weather.get("humidity_pct") is not None else "—")
             wc4.metric("Wind", f"{guide_weather['wind_kmh']} km/h" if guide_weather.get("wind_kmh") is not None else "—")
@@ -960,22 +1019,22 @@ elif active_page == "📍 Destination Guide":
     st.markdown('<div class="destination-section"><strong>Continue planning</strong><span class="line"></span></div>', unsafe_allow_html=True)
     next1, next2, next3 = st.columns(3)
     with next1:
-        st.button("✨ Personalise attractions", key="guide_next_discover", width="stretch",
+        st.button("Personalise attractions", icon=":material/auto_awesome:", key="guide_next_discover", width="stretch",
                   on_click=set_destination, args=(guide_state, guide_city))
     with next2:
-        st.button("🧳 Build a day-wise itinerary", key="guide_next_plan", width="stretch",
+        st.button("Build a day-wise itinerary", icon=":material/calendar_month:", key="guide_next_plan", width="stretch",
                   on_click=set_plan_destination, args=(guide_state, guide_city))
     with next3:
-        st.button("🏨 Explore accommodation", key="guide_next_stays", width="stretch",
+        st.button("Explore accommodation", icon=":material/hotel:", key="guide_next_stays", width="stretch",
                   on_click=set_hotel_destination, args=(guide_state, guide_city))
     st.caption("Destination content is assembled from the supplied datasets and live weather/image sources. Historical listings are not a booking confirmation.")
 
 # ----------------------------- AI DISCOVER -----------------------------
-elif active_page == "✨ AI Discover":
+elif active_page == "AI Discover":
     render_page_hero(
         "YOUR INTERESTS, OUR DESTINATION IDEAS", "Discover places beyond the usual list.",
         "Choose what you enjoy. The content-based recommendation engine compares your interests with the attraction catalogue and ranks relevant places.",
-        destination_photo_anchor("Jaipur", "Rajasthan", attractions), "discover", "✨",
+        destination_photo_anchor("Jaipur", "Rajasthan", attractions), "discover", "",
     )
     st.markdown('<div class="section-eyebrow">Personalised discovery</div>', unsafe_allow_html=True)
     st.header("Find places that fit your travel style")
@@ -1009,7 +1068,7 @@ elif active_page == "✨ AI Discover":
             max_budget = st.number_input("Maximum entry fee per attraction (₹)", min_value=0, max_value=100000, value=500, step=50)
         include_unknown = st.checkbox("Include attractions with unknown/conflicting entry fee", value=False)
         top_n = st.slider("Number of recommendations", min_value=3, max_value=10, value=5)
-        submitted = st.form_submit_button("✨ Find my matches", type="primary", width="stretch")
+        submitted = st.form_submit_button("Find my matches", icon=":material/search:", type="primary", width="stretch")
 
     if submitted:
         try:
@@ -1055,7 +1114,7 @@ elif active_page == "✨ AI Discover":
                             unique_gallery, safe_text(item.get("attraction_name")), f"recommendation-{attr_id}"
                         ):
                             st.markdown(visual_fallback_html(safe_text(item.get("attraction_name")),
-                                f"{safe_text(item.get('city'))}, {safe_text(item.get('state'))}", "✨", "discover"), unsafe_allow_html=True)
+                                f"{safe_text(item.get('city'))}, {safe_text(item.get('state'))}", "", "discover"), unsafe_allow_html=True)
                         title_col, score_col = st.columns([4, 1])
                         with title_col:
                             st.subheader(safe_text(item["attraction_name"]))
@@ -1070,7 +1129,7 @@ elif active_page == "✨ AI Discover":
                         duration_text = (f"{duration:g} {'hour' if duration == 1 else 'hours'}" if pd.notna(duration) else "Not listed")
                         m3.metric("Visit duration", duration_text)
                         m4.metric("Best time", safe_text(item.get("best_time_to_visit")))
-                        st.button("♡ Save to my wishlist", key=f"rec_save_{attr_id}", on_click=add_to_wishlist,
+                        st.button("Save to my wishlist", icon=":material/favorite_border:", key=f"rec_save_{attr_id}", on_click=add_to_wishlist,
                                   args=("wishlist_attractions", attr_id, {
                                       "id": attr_id, "name": safe_text(item["attraction_name"]),
                                       "city": safe_text(item["city"]), "state": safe_text(item["state"]),
@@ -1099,11 +1158,11 @@ elif active_page == "✨ AI Discover":
         """)
 
 # ----------------------------- TRIP PLANNER -----------------------------
-elif active_page == "🧳 Plan My Trip":
+elif active_page == "Plan My Trip":
     render_page_hero(
         "MAKE THE MOST OF YOUR DAYS", "A simple plan for a more memorable journey.",
         "Choose a destination, pick your travel interests and create a day-wise draft. Your plan stays editable and can be saved to your wishlist.",
-        destination_photo_anchor("Manali", "Himachal Pradesh", attractions), "plan", "🧭",
+        destination_photo_anchor("Manali", "Himachal Pradesh", attractions), "plan", "",
     )
     st.markdown('<div class="section-eyebrow">Turn ideas into a plan</div>', unsafe_allow_html=True)
     st.header("Build a simple trip itinerary")
@@ -1122,8 +1181,8 @@ elif active_page == "🧳 Plan My Trip":
     plan_city_photo = get_cached_commons_photo(destination_photo_anchor(plan_city, plan_state, attractions))
     pc1, pc2 = st.columns([1, 1.7], gap="large")
     with pc1:
-        if not render_commons_photo(plan_city_photo, mode="hero", slot_key="trip-planner-destination", show_viewer=True):
-            st.markdown(visual_fallback_html(plan_city, plan_state, "🧭", "plan"), unsafe_allow_html=True)
+        if not render_commons_photo(plan_city_photo, mode="hero", slot_key="trip-planner-destination"):
+            st.markdown(visual_fallback_html(plan_city, plan_state, "", "plan"), unsafe_allow_html=True)
     with pc2:
         st.markdown(f"### Your destination: {html_escape(plan_city)}")
         st.caption(f"{plan_state} · Draft itinerary based on the attraction catalogue")
@@ -1143,7 +1202,7 @@ elif active_page == "🧳 Plan My Trip":
     with p7:
         traveller_count = st.number_input("Number of travellers", min_value=1, max_value=20, value=2, step=1, key="plan_travellers")
     attractions_per_day = st.select_slider("Places to include per day", options=[1, 2, 3], value=2)
-    plan_submit = st.button("🧭 Create my draft itinerary", type="primary", width="stretch")
+    plan_submit = st.button("Create my draft itinerary", icon=":material/route:", type="primary", width="stretch")
 
     if plan_submit:
         try:
@@ -1202,7 +1261,7 @@ elif active_page == "🧳 Plan My Trip":
                 itinerary_to_save = {"city": plan_city, "state": plan_state,
                                      "start_date": trip_start_date.isoformat(),
                                      "travellers": int(traveller_count), "days": draft}
-                st.button("♡ Save this itinerary", key="save_current_itinerary",
+                st.button("Save this itinerary", icon=":material/bookmark_add:", key="save_current_itinerary",
                           on_click=lambda value=itinerary_to_save: st.session_state.update({"saved_itinerary": value}))
         except ValueError as exc:
             render_warning(str(exc))
@@ -1212,11 +1271,11 @@ elif active_page == "🧳 Plan My Trip":
         render_info("Choose your destination and interests to create a day-wise draft. This is a transparent planning helper, not a route optimiser.")
 
 # ----------------------------- HOTELS -----------------------------
-elif active_page == "🏨 Hotels & Stays":
+elif active_page == "Hotels & Stays":
     render_page_hero(
         "STAYS FOR EVERY KIND OF JOURNEY", "Find a base for your next adventure.",
         "Explore hotel and accommodation listings across multiple Indian cities. Compare source ratings and property types; listed prices are historical snapshots, not live offers.",
-        destination_photo_anchor("Udaipur", "Rajasthan", attractions), "hotels", "🏨",
+        destination_photo_anchor("Udaipur", "Rajasthan", attractions), "hotels", "",
     )
     st.markdown('<div class="section-eyebrow">Find a place to stay</div>', unsafe_allow_html=True)
     st.header("Hotels & stays")
@@ -1260,8 +1319,8 @@ elif active_page == "🏨 Hotels & Stays":
         hotel_city_photo = get_cached_commons_photo(destination_photo_anchor(h_city, h_state if h_state != "Any state" else "", attractions))
         hotel_photo_col, hotel_intro_col = st.columns([1, 1.7], gap="large", vertical_alignment="center")
         with hotel_photo_col:
-            if not render_commons_photo(hotel_city_photo, mode="card", slot_key=f"hotel-city-{_photo_key(h_city)}", show_viewer=True):
-                st.markdown(visual_fallback_html(f"Stay in {h_city}", "Explore accommodation listings for this destination", "🏨", "hotels"), unsafe_allow_html=True)
+            if not render_commons_photo(hotel_city_photo, mode="card", slot_key=f"hotel-city-{_photo_key(h_city)}"):
+                st.markdown(visual_fallback_html(f"Stay in {h_city}", "Explore accommodation listings for this destination", "", "hotels"), unsafe_allow_html=True)
         with hotel_intro_col:
             st.markdown(f"### Find a stay in {html_escape(h_city)}")
             st.caption("The photograph represents the destination, not an individual property. Hotel listings do not include verified property photographs.")
@@ -1282,7 +1341,7 @@ elif active_page == "🏨 Hotels & Stays":
                 "Nightly prices are available only for the 580 MakeMyTrip records in this dataset. "
                 "Booking.com and Cleartrip listings without a supplied price are hidden when the price filter is on."
             )
-            st.button("Show matching listings without a price filter", key="show_unpriced_hotel_matches",
+            st.button("Show matching listings without a price filter", icon=":material/filter_alt_off:", key="show_unpriced_hotel_matches",
                       on_click=disable_hotel_price_filter, type="primary", width="stretch")
         elif hotel_filter_info["before_price_filter"] > 0 and use_price:
             render_warning("Some listings matched your other filters, but none met the selected maximum price.")
@@ -1306,7 +1365,7 @@ elif active_page == "🏨 Hotels & Stays":
                         st.markdown(f"**{format_price(hotel.get('Price_Per_Night_INR'))}** <span class='muted'>per night in source snapshot</span>", unsafe_allow_html=True)
                         st.caption(f"Source: {safe_text(hotel.get('Source_Platform'))}")
                         hotel_id = str(hotel["Hotel_ID"])
-                        st.button("♡ Save stay", key=f"hotel_save_{hotel_id}", on_click=add_to_wishlist,
+                        st.button("Save stay", icon=":material/favorite_border:", key=f"hotel_save_{hotel_id}", on_click=add_to_wishlist,
                                   args=("wishlist_hotels", hotel_id, {
                                       "id": hotel_id, "name": safe_text(hotel["Hotel_Name"]),
                                       "city": safe_text(hotel["City"]), "state": safe_text(hotel["State"]),
@@ -1327,11 +1386,11 @@ elif active_page == "🏨 Hotels & Stays":
     st.caption("Ratings come from different platforms and are not necessarily directly comparable. Duplicate flags are candidates for review, not confirmed duplicates.")
 
 # ----------------------------- TRAVEL SERVICES -----------------------------
-elif active_page == "🚕 Travel Services":
+elif active_page == "Travel Services":
     render_page_hero(
         "LOCAL KNOW-HOW MAKES TRAVEL BETTER", "Connect with services along the way.",
         "Browse tour operators, travel agents and tourist transport providers from the supplied historical directory. Always verify contact details before use.",
-        destination_photo_anchor("Darjeeling", "West Bengal", attractions), "services", "🚆",
+        destination_photo_anchor("Darjeeling", "West Bengal", attractions), "services", "",
     )
     st.markdown('<div class="section-eyebrow">Find help for your journey</div>', unsafe_allow_html=True)
     st.header("Travel services & local operators")
@@ -1357,8 +1416,8 @@ elif active_page == "🚕 Travel Services":
         service_city_photo = get_cached_commons_photo(destination_photo_anchor(s_city, s_state if s_state != "Any state" else "", attractions))
         service_photo_col, service_intro_col = st.columns([1, 1.7], gap="large", vertical_alignment="center")
         with service_photo_col:
-            if not render_commons_photo(service_city_photo, mode="card", slot_key=f"service-city-{_photo_key(s_city)}", show_viewer=True):
-                st.markdown(visual_fallback_html(f"Explore {s_city}", "Local operators and transport services", "🚕", "services"), unsafe_allow_html=True)
+            if not render_commons_photo(service_city_photo, mode="card", slot_key=f"service-city-{_photo_key(s_city)}"):
+                st.markdown(visual_fallback_html(f"Explore {s_city}", "Local operators and transport services", "", "services"), unsafe_allow_html=True)
         with service_intro_col:
             st.markdown(f"### Local services in {html_escape(s_city)}")
             st.caption("Explore the historical directory of operators and transport providers listed for this destination.")
@@ -1386,11 +1445,11 @@ elif active_page == "🚕 Travel Services":
     render_warning("The source catalogue has a 2019 reference/update period. Provider operating status and contact details have not been independently verified.")
 
 # ----------------------------- WISHLIST -----------------------------
-elif active_page == "❤️ My Wishlist":
+elif active_page == "My Wishlist":
     render_page_hero(
         "YOUR JOURNEY, SAVED IN ONE PLACE", "Keep the places you do not want to forget.",
         "Collect destinations, accommodation options and draft itineraries into a personal travel board. Download your saved items before the session ends.",
-        destination_photo_anchor("Udaipur", "Rajasthan", attractions), "wishlist", "❤️",
+        destination_photo_anchor("Udaipur", "Rajasthan", attractions), "wishlist", "",
     )
     st.markdown('<div class="section-eyebrow">Keep your favourites together</div>', unsafe_allow_html=True)
     st.header("My travel wishlist")
@@ -1412,16 +1471,16 @@ elif active_page == "❤️ My Wishlist":
             with st.container(border=True):
                 c1, c2 = st.columns([1, 3])
                 with c1:
-                    if not render_commons_photo(saved_photo, mode="card", slot_key=f"wishlist-{_photo_key(item['name'])}", show_viewer=True):
-                        st.markdown(visual_fallback_html(item['name'], f"{item['city']}, {item['state']}", "📍", "wishlist"), unsafe_allow_html=True)
+                    if not render_commons_photo(saved_photo, mode="card", slot_key=f"wishlist-{_photo_key(item['name'])}"):
+                        st.markdown(visual_fallback_html(item['name'], f"{item['city']}, {item['state']}", "", "wishlist"), unsafe_allow_html=True)
                 with c2:
                     st.markdown(f"**{html_escape(item['name'])}**")
                     st.caption(f"{item['city']}, {item['state']} · {item['type']} · Rating: {safe_text(item.get('rating'))}")
-                    st.button("Remove from wishlist", key=f"remove_attr_{key}", on_click=remove_from_wishlist, args=("wishlist_attractions", key))
+                    st.button("Remove from wishlist", icon=":material/delete_outline:", key=f"remove_attr_{key}", on_click=remove_from_wishlist, args=("wishlist_attractions", key))
         if len(saved_a) > 6:
             st.caption("Showing the first 6 saved attraction cards. Download the JSON export for your full wishlist.")
     else:
-        render_info("No saved attractions yet. Use the ♡ Save buttons in Explore India or AI Discover.")
+        render_info("No saved attractions yet. Use the Save place actions in Explore India or AI Discover.")
     st.subheader("Favourite stays")
     if saved_h:
         for key, item in list(saved_h.items()):
@@ -1431,9 +1490,9 @@ elif active_page == "❤️ My Wishlist":
                     st.markdown(f"**{item['name']}**")
                     st.caption(f"{item['city']}, {item['state']} · {item['type']} · {item['source']} · Price: {item['price']}")
                 with c2:
-                    st.button("Remove", key=f"remove_hotel_{key}", on_click=remove_from_wishlist, args=("wishlist_hotels", key))
+                    st.button("Remove", icon=":material/delete_outline:", key=f"remove_hotel_{key}", on_click=remove_from_wishlist, args=("wishlist_hotels", key))
     else:
-        render_info("No saved hotels yet. Use ♡ Save stay in Hotels & Stays.")
+        render_info("No saved hotels yet. Use Save stay in Hotels & Stays.")
     st.subheader("Saved itinerary")
     if saved_trip:
         st.markdown(f"**{saved_trip['city']}, {saved_trip['state']}**")
@@ -1451,11 +1510,11 @@ elif active_page == "❤️ My Wishlist":
                        "my_tourism_wishlist.json", "application/json")
 
 # ----------------------------- ABOUT -----------------------------
-elif active_page == "ℹ️ About":
+elif active_page == "About":
     render_page_hero(
         "BUILT TO BRING THE JOURNEY TOGETHER", "A discovery-first tourism companion.",
         "One student-built prototype connecting destination discovery, content-based recommendations, simple trip planning, hotel listings and tourism service directories.",
-        destination_photo_anchor("Agra", "Uttar Pradesh", attractions), "about", "🧭",
+        destination_photo_anchor("Agra", "Uttar Pradesh", attractions), "about", "",
     )
     st.markdown('<div class="section-eyebrow">About this prototype</div>', unsafe_allow_html=True)
     st.header("An integrated starting point for Indian travel planning")
@@ -1483,7 +1542,7 @@ elif active_page == "ℹ️ About":
             "new destination therefore needs an internet connection. If a previous network error was cached, "
             "you can clear the in-memory image lookup state and retry."
         )
-        if st.button("Retry destination photographs", key="retry_destination_photos_about", width="stretch"):
+        if st.button("Retry destination photographs", icon=":material/refresh:", key="retry_destination_photos_about", width="stretch"):
             clear_all_photo_caches()
             st.rerun()
         st.caption("Every displayed Commons image includes its creator, licence and source-file link. Unknown, NC and ND licences are not accepted.")
@@ -1491,4 +1550,4 @@ elif active_page == "ℹ️ About":
     st.subheader("Why the recommendations look the way they do")
     st.write("The app ranks attractions by text similarity between the selected tourist interests and the attraction text profiles. City, state, entry-fee and visit-time preferences act as transparent filters. Similarity is not predictive accuracy.")
 
-st.markdown("<div class='site-footer'>🧭 <strong>India Tourism Explorer</strong> <span>DISCOVER · PLAN · EXPERIENCE</span><br>Student ML prototype · Historical catalogue snapshots · No live bookings or confirmed availability</div>", unsafe_allow_html=True)
+st.markdown("<div class='site-footer'><strong>India Tourism Explorer</strong> <span>DISCOVER · PLAN · EXPERIENCE</span><br>Student ML prototype · Historical catalogue snapshots · No live bookings or confirmed availability</div>", unsafe_allow_html=True)
