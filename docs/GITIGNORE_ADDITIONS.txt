@@ -1,0 +1,17 @@
+# Next.js frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env.*.local
+
+# FastAPI backend
+backend/.venv/
+backend/venv/
+backend/__pycache__/
+backend/.env
+backend/.env.*
+backend/.pytest_cache/
+
+# Local build/test artifacts
+*.tsbuildinfo

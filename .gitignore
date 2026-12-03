@@ -11,3 +11,17 @@ Thumbs.db
 data/attractions_clean.csv
 data/hotels_master_cleaned.csv
 data/travel_services_clean.csv
+
+# Vercel migration additions
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env.*.local
+backend/.venv/
+backend/venv/
+backend/__pycache__/
+backend/.env
+backend/.env.*
+backend/.pytest_cache/
+*.tsbuildinfo
