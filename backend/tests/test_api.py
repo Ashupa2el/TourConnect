@@ -96,6 +96,14 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "tourism_data_not_configured")
 
+    def test_readiness_reports_loaded_dataset_counts(self):
+        response = self.client.get("/api/v1/readiness")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["api_ready"])
+        self.assertTrue(body["data_ready"])
+        self.assertEqual(body["records"], {"attractions": 2, "hotels": 1, "providers": 1})
+
     def test_curated_photo_endpoint_is_independent_of_csv_data(self):
         response = self.client.get("/api/v1/photos/curated", params={"query": "Taj Mahal"})
         self.assertEqual(response.status_code, 200)

@@ -25,3 +25,8 @@ backend/.env
 backend/.env.*
 backend/.pytest_cache/
 *.tsbuildinfo
+# Vercel CLI project metadata and local backend credentials
+.vercel/
+**/.vercel/
+backend/.env.local
+backend/.env.*.local

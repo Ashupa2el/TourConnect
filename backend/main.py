@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import sys
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from threading import Lock
 from typing import Any
@@ -16,6 +17,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from tourism_core.data_storage import DataStorageError, get_data_source, read_dataset_bytes
 from tourism_core.curated_photos import curated_photo_candidates
 from tourism_core.destination_catalog import (
     attraction_photo_query_variants,
@@ -29,7 +31,7 @@ from tourism_core.photo_cache import get_commons_photo_gallery
 from tourism_core.recommender import AttractionRecommender
 from tourism_core.trip_planner import build_daywise_itinerary
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 PROJECT_ROOT = BACKEND_DIR.parent
 DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
 DATA_DIR = Path(os.getenv("TOURISM_DATA_DIR", str(DEFAULT_DATA_DIR))).expanduser().resolve()
@@ -93,21 +95,30 @@ class DataUnavailableError(RuntimeError):
 
 @lru_cache(maxsize=1)
 def get_data_frames() -> dict[str, pd.DataFrame]:
-    """Load the three local CSV snapshots once per process; never fabricate data."""
+    """Load approved local or private-Blob CSV snapshots once per process."""
     frames: dict[str, pd.DataFrame] = {}
     missing: list[str] = []
+    data_source = get_data_source(DATA_DIR, [entry[0] for entry in DATA_FILES.values()])
+
     for logical_name, (filename, required_columns) in DATA_FILES.items():
-        path = DATA_DIR / filename
-        if not path.is_file():
+        payload = read_dataset_bytes(
+            filename=filename,
+            data_dir=DATA_DIR,
+            data_source=data_source,
+            blob_prefix=os.getenv("TOURISM_BLOB_PREFIX", "tourism-data"),
+        )
+        if payload is None:
             missing.append(filename)
             continue
-        frame = pd.read_csv(path, low_memory=False)
+
+        frame = pd.read_csv(BytesIO(payload), low_memory=False)
         absent = required_columns - set(frame.columns)
         if absent:
             raise ValueError(f"{filename} is missing required columns: {sorted(absent)}")
         if frame.empty:
             raise ValueError(f"{filename} contains no records.")
         frames[logical_name] = frame
+
     if missing:
         raise DataUnavailableError(missing)
     frames["hotels"] = prepare_hotel_display_types(frames["hotels"])
@@ -135,10 +146,20 @@ def _require_data() -> dict[str, pd.DataFrame]:
             status_code=503,
             detail={
                 "code": "tourism_data_not_configured",
-                "message": "The API is running, but its private tourism CSV files are not available.",
+                "message": "The API is running, but one or more approved tourism CSV files are unavailable.",
                 "missing_files": exc.missing,
-                "expected_data_directory": str(DATA_DIR),
-                "next_step": "Configure TOURISM_DATA_DIR for local development or provision an approved private data source for deployment.",
+                "data_source": get_data_source(DATA_DIR, [entry[0] for entry in DATA_FILES.values()]),
+                "next_step": "Upload the approved CSV files to the connected private Blob store, or configure TOURISM_DATA_DIR for local development.",
+            },
+        ) from exc
+    except DataStorageError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "tourism_data_store_unavailable",
+                "message": "The configured private tourism data store could not be accessed.",
+                "data_source": get_data_source(DATA_DIR, [entry[0] for entry in DATA_FILES.values()]),
+                "next_step": "Check the private Blob store connection and the backend project's Vercel storage credentials.",
             },
         ) from exc
 
@@ -196,13 +217,41 @@ def health() -> dict[str, str]:
 
 @app.get("/api/v1/readiness")
 def readiness() -> dict[str, Any]:
-    missing = [filename for filename, _required in DATA_FILES.values() if not (DATA_DIR / filename).is_file()]
+    data_source = get_data_source(DATA_DIR, [entry[0] for entry in DATA_FILES.values()])
+    try:
+        frames = get_data_frames()
+    except DataUnavailableError as exc:
+        return {
+            "api_ready": True,
+            "data_ready": False,
+            "missing_files": exc.missing,
+            "data_source": data_source,
+            "data_directory_configured": data_source == "local",
+            "note": "The API is healthy, but the complete tourism dataset set is not available.",
+        }
+    except DataStorageError:
+        return {
+            "api_ready": True,
+            "data_ready": False,
+            "missing_files": [],
+            "data_source": data_source,
+            "data_directory_configured": False,
+            "storage_error": "private_data_store_unavailable",
+            "note": "The private data store is configured but could not be accessed. Check Vercel Blob connection and credentials.",
+        }
+
     return {
         "api_ready": True,
-        "data_ready": not missing,
-        "missing_files": missing,
-        "data_directory_configured": bool(os.getenv("TOURISM_DATA_DIR")) or DATA_DIR == DEFAULT_DATA_DIR,
-        "note": "Dataset files are intentionally not included in the public source bundle.",
+        "data_ready": True,
+        "missing_files": [],
+        "data_source": data_source,
+        "data_directory_configured": data_source == "local",
+        "records": {
+            "attractions": int(len(frames["attractions"])),
+            "hotels": int(len(frames["hotels"])),
+            "providers": int(len(frames["providers"])),
+        },
+        "note": "All required tourism datasets loaded successfully.",
     }
 
 
